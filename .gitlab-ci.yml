@@ -10,10 +10,12 @@ push_to_github:
   only:
     - main 
   script:
-    - apt-get update  # Updates the package lists for upgrades and new package installs
-    - apt-get install -y git  # Installs git, `-y` flag accepts all prompts
+    - apt-get update
+    - apt-get install -y git
     - git config --global user.email "tandyrowa@ecs.vuw.ac.nz"
     - git config --global user.name "tandyrowa"
-    - git remote add github https://github.com/Comrade-Questions/engr302-deployment.git || true  # Avoids errors if the remote already exists
-    #- git fetch --all  # Ensure all history is fetched in case it's needed
+    - git remote remove github || true  # Remove the existing remote if it exists
+    - git remote add github https://github.com/Comrade-Questions/engr302-deployment.git
+    - git fetch github  # Fetch latest from GitHub to ensure branch existence
+    - git checkout main || git checkout -b main github/main  # Checkout main or create it if it doesn't exist
     - git push --force "https://${GITHUB_ACCESS_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git" main
