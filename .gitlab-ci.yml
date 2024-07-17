@@ -5,7 +5,8 @@ stages:
 
 push_to_github:
   stage: push
-  tags: docker
+  tags: 
+    - docker
   only:
     - main 
   script:
