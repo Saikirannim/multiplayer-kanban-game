@@ -16,7 +16,20 @@ push_to_github:
     - git config --global user.name "tandyrowa"
     - git remote remove github || true  # Remove if exists to prevent conflicts
     - git remote add github https://${GITHUB_ACCESS_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git
-    - git fetch github  # Fetch using the token in the URL
-    - git checkout main || git checkout -b main github/main
+    - git fetch github
+    # Ensure that the local 'main' branch tracks 'github/main' properly
+    - git branch --track main github/main || true  # Track if not tracking
+    - git checkout main
+    - git pull github main  # Ensure the local branch is up-to-date
+    # Add diagnostic output to see the current branch and last commits
+    - git status
+    - git log --oneline --decorate --graph -5  # Show the last 5 commits
+    # (Optional) If there are expected changes, add and commit them
+    - git add .  # Assuming changes are made in the pipeline
+    - git commit -m "Update changes via pipeline" || echo "No changes to commit"
     - git push --force github main  # Use the remote name
+    # Additional diagnostics after push
+    - git status
+    - git log --oneline --decorate --graph -5  # Show the last 5 commits after push
+
 
