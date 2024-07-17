@@ -28,9 +28,11 @@ push_to_github:
     - git log --oneline --decorate --graph -5  # Show the last 5 commits
     # (Optional) If there are expected changes, add and commit them
     - git add -A .  # Assuming changes are made in the pipeline
-    - echo "Test file for pipeline run $(date)" > pipeline_test.txt
-    - git add pipeline_test.txt
-    - git commit -m "Add test file"
+    - git add .
+    - git add .*
+    #- echo "Test file for pipeline run $(date)" > pipeline_test.txt
+    #- git add pipeline_test.txt
+    #- git commit -m "Add test file"
     - git commit -m "Update changes via pipeline" || echo "No changes to commit"
     - git push --force github main  # Use the remote name
     # Additional diagnostics after push
