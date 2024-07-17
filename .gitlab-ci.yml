@@ -21,7 +21,7 @@ push_to_github:
     - git checkout main
     - git add .
     - git commit -m "Initial commit with all project files"
-    - git status
+    #- git status
     #- git fetch --all
     #- git checkout main
     #- git config pull.rebase false
