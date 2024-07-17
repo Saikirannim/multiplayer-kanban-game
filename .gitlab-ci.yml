@@ -10,6 +10,7 @@ push_to_github:
   only:
     - main 
   script:
+    - echo "$PWD"
     - apt-get update
     - apt-get install -y git
     - git config --global user.email "tandyrowa@ecs.vuw.ac.nz"
