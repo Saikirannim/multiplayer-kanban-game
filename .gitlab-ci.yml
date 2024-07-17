@@ -1,10 +1,12 @@
-image: alpine/latest
+image: python
 
 stages:
   - push
 
 push_to_github:
   stage: push
+  tags: 
+    - docker
   only:
     - main 
   script:
