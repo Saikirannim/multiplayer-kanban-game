@@ -14,8 +14,9 @@ push_to_github:
     - apt-get install -y git
     - git config --global user.email "tandyrowa@ecs.vuw.ac.nz"
     - git config --global user.name "tandyrowa"
-    - git remote remove github || true  # Remove the existing remote if it exists
-    - git remote add github https://github.com/Comrade-Questions/engr302-deployment.git
-    - git fetch github  # Fetch latest from GitHub to ensure branch existence
-    - git checkout main || git checkout -b main github/main  # Checkout main or create it if it doesn't exist
-    - git push --force "https://${GITHUB_ACCESS_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git" main
+    - git remote remove github || true  # Remove if exists to prevent conflicts
+    - git remote add github https://${GITHUB_ACCESS_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git
+    - git fetch github  # Fetch using the token in the URL
+    - git checkout main || git checkout -b main github/main
+    - git push --force github main  # Use the remote name
+
