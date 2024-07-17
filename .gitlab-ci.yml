@@ -14,10 +14,10 @@ push_to_github:
     - git config --global user.email "tandyrowa@ecs.vuw.ac.nz"
     - git config --global user.name "tandyrowa"
     - git remote add github https://${GITHUB_ACCESS_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git || true
-    - git fetch --all
-    - git checkout main
-    - git config pull.rebase false
-    - git ls-files
+    #- git fetch --all
+    #- git checkout main
+    #- git config pull.rebase false
+    #- git ls-files
     #- git pull origin main  # Ensure the local 'main' is up-to-date with GitLab's 'main'
     - git push --force github main  # Force push to GitHub's 'main'
 
