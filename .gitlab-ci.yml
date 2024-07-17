@@ -20,7 +20,7 @@ push_to_github:
     - git remote add github https://${GITHUB_ACCESS_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git
     - git fetch github
     # Ensure that the local 'main' branch tracks 'github/main' properly
-    - git branch --track main github/main || true  # Track if not tracking
+    #- git branch --track main github/main || true  # Track if not tracking
     #- git checkout main
     #- git pull github main  # Ensure the local branch is up-to-date
     # Add diagnostic output to see the current branch and last commits
