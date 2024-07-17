@@ -10,7 +10,7 @@ push_to_github:
   only:
     - main 
   script:
-    - git init
+    #- git init
     - git ls-files
     - git status
     - git config --global user.email "tandyrowa@ecs.vuw.ac.nz"
