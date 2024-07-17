@@ -12,4 +12,4 @@ push_to_github:
     - git config --global user.email "tandyrowa@ecs.vuw.ac.nz"
     - git config --global user.name "tandyrowa"
     - git remote add github https://https://github.com/Comrade-Questions/engr302-deployment.git
-    - git push --force "https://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@https://github.com/Comrade-Questions/engr302-deployment.git" main
+    - git push --force "https://${GITHUB_ACCESS_TOKEN}@https://github.com/Comrade-Questions/engr302-deployment.git" main
