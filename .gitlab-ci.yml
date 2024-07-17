@@ -13,6 +13,7 @@ push_to_github:
     #- git init
     - git ls-files
     - git status
+    - git branch
     - git config --global user.email "tandyrowa@ecs.vuw.ac.nz"
     - git config --global user.name "tandyrowa"
     #- git remote add github https://${GITHUB_ACCESS_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git || true
