@@ -8,7 +8,7 @@ push_to_github:
   tags: 
     - docker
   only:
-    - main, Fix-Pipeline-Errors 
+    - main
   script:
     - echo "$PWD"
     - ls -la
