@@ -8,7 +8,7 @@ push_to_github:
   tags: 
     - docker
   only:
-    - main 
+    - main, Fix-Pipeline-Errors 
   script:
     - echo "$PWD"
     - ls -la
@@ -27,7 +27,7 @@ push_to_github:
     - git status
     - git log --oneline --decorate --graph -5  # Show the last 5 commits
     # (Optional) If there are expected changes, add and commit them
-    - git add .  # Assuming changes are made in the pipeline
+    - git add -f .  # Assuming changes are made in the pipeline
     - echo "Test file for pipeline run $(date)" > pipeline_test.txt
     - git add pipeline_test.txt
     - git commit -m "Add test file"
