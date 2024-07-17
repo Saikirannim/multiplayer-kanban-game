@@ -21,8 +21,8 @@ push_to_github:
     - git fetch github
     # Ensure that the local 'main' branch tracks 'github/main' properly
     - git branch --track main github/main || true  # Track if not tracking
-    - git checkout main
-    - git pull github main  # Ensure the local branch is up-to-date
+    #- git checkout main
+    #- git pull github main  # Ensure the local branch is up-to-date
     # Add diagnostic output to see the current branch and last commits
     - git status
     - git log --oneline --decorate --graph -5  # Show the last 5 commits
