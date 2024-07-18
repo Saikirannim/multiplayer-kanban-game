@@ -1,6 +1,11 @@
 # ENGR302-Group-S2
 
-
+## Deploy project to webserver
+Once changes are merged into the main branch, the project will sync automatically in about 5 minutes.
+Alternatively it can be forced by following the steps below:
+1. While within the project on gitlab, go to settings -> Repository 
+2. Find the mirroring repositories section and expand it.
+3. Click on the "Update Now" (refresh symbol) button.
 
 ## Getting started
 
