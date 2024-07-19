@@ -27,7 +27,7 @@ def start():
     Should not be used for localhost testing (Use the main method at the end of this file).
     """
     port = int(os.environ.get('PORT', 80))
-    socketio.run(app, host='0.0.0.0', port=port, debug=False)
+    socketio.run(app, host='0.0.0.0', port=port, debug=False, allow_unsafe_werkzeug=True)
 
 
 @app.route('/')
