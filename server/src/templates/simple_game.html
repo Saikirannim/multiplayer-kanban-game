@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Two Player Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        var socket = io();
+        var player = 'player1'; // Assign dynamically based on session or prompt
+
+        $(document).keydown(function(e) {
+            var direction = null;
+            switch(e.which) {
+                case 37: direction = 'left'; break;
+                case 38: direction = 'up'; break;
+                case 39: direction = 'right'; break;
+                case 40: direction = 'down'; break;
+                default: return;
+            }
+            e.preventDefault();
+            socket.emit('move', {player: player, direction: direction});
+        });
+
+        socket.on('update_position', function(data) {
+            for (var key in data) {
+                $('#' + key).css({'top': data[key].y + 'px', 'left': data[key].x + 'px'});
+            }
+        });
+
+        socket.on('game_over', function(data) {
+            alert(data.winner + ' wins!');
+            location.reload(); // Reload the page to restart the game
+        });
+    });
+    </script>
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <script>
+        var socket = io();
+        socket.on('connect', function () {
+            socket.emit('join', {room: '{{ game_code }}'});
+        });
+
+        socket.on('player_joined', function (data) {
+            console.log('Players in game: ' + data.num_players);
+            // Update game state or UI here
+        });
+
+        // Similar event handling for 'move' and 'update_position'
+    </script>
+
+</head>
+<body>
+    <div id="player1" style="position: absolute; top: 50px; left: 50px; width: 30px; height: 30px; background-color: red;"></div>
+    <div id="player2" style="position: absolute; top: 250px; left: 250px; width: 30px; height: 30px; background-color: blue;"></div>
+</body>
+</html>
