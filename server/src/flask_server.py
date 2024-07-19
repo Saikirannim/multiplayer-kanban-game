@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_socketio import SocketIO, join_room, emit
 import random
 import string
+import os
 
 app = Flask(__name__)
 
@@ -26,7 +27,7 @@ def start():
     Should not be used for localhost testing (Use the main method at the end of this file).
     """
     port = int(os.environ.get('PORT', 80))
-    app.run(host='0.0.0.0', port=port, debug=False)
+    socketio.run(app, host='0.0.0.0', port=port, debug=False)
 
 
 @app.route('/')
