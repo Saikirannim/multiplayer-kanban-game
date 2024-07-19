@@ -1,5 +1,5 @@
-from flask import Flask, render_template, session, request, redirect, url_for, jsonify
-from flask_socketio import SocketIO, join_room, leave_room, emit
+from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask_socketio import SocketIO, join_room, emit
 import random
 import string
 
