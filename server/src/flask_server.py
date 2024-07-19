@@ -1,11 +1,20 @@
 from flask import Flask, render_template, request, jsonify
+from flask_socketio import SocketIO, emit
 import os
 
 app = Flask(__name__)
 
+app.config['SECRET_KEY'] = 'secret!'
+socketio = SocketIO(app)
+
 
 # Initial position of the box
 position = {'x': 50, 'y': 50}
+
+players = {
+    'player1': {'x': 50, 'y': 50},
+    'player2': {'x': 250, 'y': 250}
+}
 
 
 def start():

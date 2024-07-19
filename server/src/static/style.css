@@ -1,9 +1,10 @@
+html, body {
+    height: 100%;
+    overflow: hidden; /* Prevent scrolling */
+}
 #box {
     width: 30px;
     height: 30px;
     position: absolute;
     background-color: red;
-}
-button {
-    margin: 5px;
 }
