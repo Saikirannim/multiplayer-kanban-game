@@ -1,7 +1,11 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
 import os
 
 app = Flask(__name__)
+
+
+# Initial position of the box
+position = {'x': 50, 'y': 50}
 
 
 def start():
@@ -15,17 +19,42 @@ def start():
 
 @app.route('/')
 def main_page():
+    """
+    Load the main page of the website.
+    """
     return render_template('index.html', message='Hello, World!')
 
 
 @app.route('/new_game')
 def new_game_page():
-    return render_template('new_game.html')
+    """
+    Load the new game page of the website.
+    """
+    return render_template('simple_game.html', position=position)
 
 
 @app.route('/about')
 def about_page():
+    """
+    Load the about page of the website.
+    """
     return render_template('about.html')
+
+@app.route('/move', methods=['POST'])
+def move():
+    direction = request.json['direction']
+    if direction == 'up':
+        position['y'] -= 10
+    elif direction == 'down':
+        position['y'] += 10
+    elif direction == 'left':
+        position['x'] -= 10
+    elif direction == 'right':
+        position['x'] += 10
+    # Keep the box within bounds
+    position['x'] = max(0, min(position['x'], 290))
+    position['y'] = max(0, min(position['y'], 290))
+    return jsonify(position)
 
 
 # Used for testing the server locally.

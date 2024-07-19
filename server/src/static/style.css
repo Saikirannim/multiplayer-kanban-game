@@ -1,3 +1,9 @@
-body {
-    font-family: Arial, sans-serif;
+#box {
+    width: 30px;
+    height: 30px;
+    position: absolute;
+    background-color: red;
+}
+button {
+    margin: 5px;
 }

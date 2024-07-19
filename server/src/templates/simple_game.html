@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+    $(document).ready(function() {
+    console.log("jQuery is ready!"); // Test if jQuery loads
+    $('button').click(function() {
+        console.log("Button clicked!"); // Test button click
+        console.log("Direction:", $(this).data('dir')); // Log button direction
+        var direction = $(this).data('dir');
+        $.ajax({
+            url: '/move',
+            type: 'POST',
+            contentType: 'application/json',  // Set the content type to application/json
+            data: JSON.stringify({direction: direction}),  // Convert the object to a JSON string
+            success: function(data) {
+                $('#box').css({'top': data.y + 'px', 'left': data.x + 'px'});
+                console.log("Position updated to:", data);
+            },
+            error: function(xhr, status, error) {
+                console.log("Error:", error);
+            }
+});
+    });
+});
+
+    </script>
+</head>
+<body>
+    <div id="box" style="top: {{ position['y'] }}px; left: {{ position['x'] }}px;"></div>
+    <button data-dir="up">Up</button>
+    <button data-dir="down">Down</button>
+    <button data-dir="left">Left</button>
+    <button data-dir="right">Right</button>
+</body>
+</html>
