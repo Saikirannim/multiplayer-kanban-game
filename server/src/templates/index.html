@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Simple Server</title>
+    <meta charset="UTF-8">
+    <title>Welcome to the Game</title>
 </head>
 <body>
-    <h1>{{ message }}</h1>
-    <a href="/about">About Us</a>
-    <a href="/new_game">New Game</a>
+    <h1>Welcome to the Game</h1>
+    <form action="/new_game" method="post">
+        <button type="submit">Create New Game</button>
+    </form>
+    <form action="/join_game" method="post">
+        <input type="text" name="game_code" placeholder="Enter Game Code">
+        <button type="submit">Join Game</button>
+    </form>
 </body>
 </html>

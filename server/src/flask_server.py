@@ -1,12 +1,15 @@
-from flask import Flask, render_template, request, jsonify
-from flask_socketio import SocketIO, emit
-import os
+from flask import Flask, render_template, session, request, redirect, url_for, jsonify
+from flask_socketio import SocketIO, join_room, leave_room, emit
+import random
+import string
 
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'secret!'
 socketio = SocketIO(app)
 
+# Dictionary to hold game rooms and their states
+games = {}
 
 # Initial position of the box
 position = {'x': 50, 'y': 50}
@@ -34,12 +37,39 @@ def main_page():
     return render_template('index.html', message='Hello, World!')
 
 
-@app.route('/new_game')
-def new_game_page():
-    """
-    Load the new game page of the website.
-    """
-    return render_template('simple_game.html', position=position)
+@app.route('/new_game', methods=['POST'])
+def new_game():
+    game_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
+    games[game_code] = {'players': []}
+    return redirect(url_for('game', code=game_code))
+
+
+@app.route('/join_game', methods=['POST'])
+def join_game():
+    game_code = request.form['game_code'].upper()
+    if game_code in games:
+        return redirect(url_for('game', code=game_code))
+    return 'Game not found', 404
+
+
+@socketio.on('join')
+def on_join(data):
+    room = data['room']
+    join_room(room)
+    games[room]['players'].append(request.sid)
+    emit('player_joined', {'num_players': len(games[room]['players'])}, room=room)
+
+
+@socketio.on('move')
+def on_move(data):
+    room = data['room']
+    # Here would be your movement logic
+    emit('update_position', data, room=room)
+
+
+@app.route('/game/<code>')
+def game(code):
+    return render_template('simple_game.html', game_code=code)
 
 
 @app.route('/about')
@@ -48,6 +78,7 @@ def about_page():
     Load the about page of the website.
     """
     return render_template('about.html')
+
 
 @app.route('/move', methods=['POST'])
 def move():
@@ -66,6 +97,27 @@ def move():
     return jsonify(position)
 
 
+@socketio.on('move')
+def handle_move(data):
+    player = data['player']
+    direction = data['direction']
+    if player in players:
+        if direction == 'up':
+            players[player]['y'] -= 10
+        elif direction == 'down':
+            players[player]['y'] += 10
+        elif direction == 'left':
+            players[player]['x'] -= 10
+        elif direction == 'right':
+            players[player]['x'] += 10
+
+        # Check for win condition
+        if players['player1']['x'] == players['player2']['x'] and players['player1']['y'] == players['player2']['y']:
+            emit('game_over', {'winner': player}, broadcast=True)
+        else:
+            emit('update_position', {player: players[player]}, broadcast=True)
+
+
 # Used for testing the server locally.
 if __name__ == '__main__':
-    app.run(debug=True)
+    socketio.run(app, debug=True, allow_unsafe_werkzeug=True)
