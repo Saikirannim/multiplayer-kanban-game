@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Two Player Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        // Retrieve the player and game code from the embedded Python variables
+        const player = "meep";
+        const gameCode = "{{ game_code }}";
+
+        $(document).ready(function () {
+            const socket = io();
+            let locked = true; // Flag to prevent one player from moving while the other has not yet joined.
+
+            // Control the player movement using arrow keys. Generates an event to signal the server.
+            $(document).keydown(function (e) {
+                if (locked) return;
+
+                var direction = null;
+                switch (e.which) {
+                    case 37:
+                        direction = 'left';
+                        break;
+                    case 38:
+                        direction = 'up';
+                        break;
+                    case 39:
+                        direction = 'right';
+                        break;
+                    case 40:
+                        direction = 'down';
+                        break;
+                    default:
+                        return;
+                }
+                e.preventDefault();
+                console.log('Player, Move', player + " " + direction);
+                socket.emit('move', {player: player, direction: direction});
+            });
+
+            // Listen for the updated position of the players from the server and update the position on the screen.
+            socket.on('update_position', function (data) {
+                for (var key in data) {
+                    $('#' + key).css({'top': data[key].y + 'px', 'left': data[key].x + 'px'});
+                }
+            });
+
+            // Listen for the game over event from the server and display an alert with the winner.
+            socket.on('game_over', function (data) {
+                alert(data.winner + ' wins!');
+                location.reload(); // Reload the page to restart the game
+            });
+
+            // Listen for the game start event from the server and unlock player movement.
+            socket.on('game_start', function () {
+                locked = false;
+            });
+
+        });
+    </script>
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+</head>
+<body>
+<div id="player1"
+     style="position: absolute; top: 50px; left: 50px; width: 30px; height: 30px; background-color: red;"></div>
+<div id="player2"
+     style="position: absolute; top: 250px; left: 250px; width: 30px; height: 30px; background-color: blue;"></div>
+</body>
+</html>
