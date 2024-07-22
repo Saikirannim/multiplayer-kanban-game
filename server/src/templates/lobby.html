@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lobby for {{ game_code }}</title>
+</head>
+<script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded');
+        var socket = io();
+
+        socket.on('redirect', function(data) {
+            console.log('Redirecting to lobby page')
+            window.location.href = data.url;  // Redirect the client to the lobby page
+        });
+
+        // Listen for errors such as game full or not found
+        socket.on('error', function(data) {
+            alert(data.message);
+        });
+    });
+
+</script>
+<body>
+    <h2>Waiting for Player 2...</h2>
+    <h3>Game Code: {{ game_code }}</h3>
+</body>
+</html>

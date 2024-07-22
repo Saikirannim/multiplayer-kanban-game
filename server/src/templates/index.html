@@ -2,16 +2,43 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Welcome to the Game</title>
+    <title>Game Lobby</title>
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var socket = io();
+
+        socket.on('redirect', function(data) {
+            window.location.href = data.url;  // Redirect the client to the lobby page
+        });
+
+        // Emit event to create a game (Lobby)
+        document.getElementById('createGameButton').addEventListener('click', function() {
+            socket.emit('create_lobby');
+        });
+
+        // Emit event to join a game (Lobby)
+        document.getElementById('joinGameButton').addEventListener('click', function() {
+            const gameCode = document.getElementById('gameCodeInput').value;
+            if (gameCode) {
+                socket.emit('join_lobby', {game_code: gameCode});
+            } else {
+                alert("Please enter a game code.");
+            }
+        });
+
+        // Listen for errors such as game full or not found
+        socket.on('error', function(data) {
+            alert(data.message);
+        });
+    });
+    </script>
 </head>
 <body>
-    <h1>Welcome to the Game</h1>
-    <form action="/new_game" method="post">
-        <button type="submit">Create New Game</button>
-    </form>
-    <form action="/join_game" method="post">
-        <input type="text" name="game_code" placeholder="Enter Game Code">
-        <button type="submit">Join Game</button>
-    </form>
+    <h1>Welcome to the Game Lobby</h1>
+    <button id="createGameButton">Create Game</button>
+    <br><br>
+    <input type="text" id="gameCodeInput" placeholder="Enter Game Code">
+    <button id="joinGameButton">Join Game</button>
 </body>
 </html>
