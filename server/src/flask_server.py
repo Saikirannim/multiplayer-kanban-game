@@ -7,7 +7,7 @@ import os
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'secret!'
-socketio = SocketIO(app)
+socketio = SocketIO(app, ping_interval=10, ping_timeout=5)
 
 # Dictionary to hold game rooms and their states
 games = {}
@@ -47,16 +47,17 @@ def on_create_lobby():
     The player is then sent the lobby page with the game_code as a URL parameter until the second player joins.
     """
     print('Request to create lobby')
-    game_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
-    #join_room(game_code)
+    game_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5)).strip().upper()
+    # join_room(game_code)
 
-    session['game_code'] = game_code
+    # session['game_code'] = game_code
 
     first_player_id = request.sid
-    join_room(room=game_code, sid=first_player_id)
+    join_room(first_player_id)
     players_in_game = {first_player_id: 'player1'}
 
     games[game_code] = {'players': players_in_game, 'game_code': game_code}
+    #list_room_members(game_code)
 
     emit('redirect', {'url': url_for('lobby', game_code=game_code)})
 
@@ -80,7 +81,7 @@ def on_join_lobby(data):
     :param data: Data from the client containing the game_code.
     :return:
     """
-    game_code = data['game_code'].strip()
+    game_code = data['game_code'].strip().upper()
     print('Game code:', game_code, 'Type:', type(game_code))
 
     print('Request to join lobby ', game_code)
@@ -91,17 +92,48 @@ def on_join_lobby(data):
         print('id: ', request.sid)
 
         second_player_id = request.sid
-        join_room(room=game_code, sid=second_player_id)
+        print('Before join:')
+        #list_room_members(game_code)
+        join_room(second_player_id)
 
-        session['game_code'] = game_code
+        # session['game_code'] = game_code
 
         games[game_code]['players'][second_player_id] = 'player2'
 
         # Notify all members of the room that the second player has joined that the game is starting and serve the
         # game page.
-        print(games)
-        print(session)
-        emit('redirect', {'url': url_for('game', game_code=game_code)}, to=game_code, broadcast=True)
+        # print(games)
+        # print(session)
+        list_room_members(game_code)
+        #emit('redirect', {'url': url_for('game', game_code=game_code)}, to=game_code, broadcast=True)
+        send_to_all_players(game_code, 'redirect', {'url': url_for('game', game_code=game_code)})
+
+
+def send_to_all_players(game_code, event, data):
+    """
+    Send a message to all players in a game.
+    :param game_code: The code to identify the game.
+    :param event: The event to send through the socket.
+    :param data: Any data to be sent with the event. (e.g. {'url': url_for('game', game_code=game_code)})
+    :return:
+    """
+    game_from_code = games[game_code]
+
+    if game_from_code:
+        for player_id in game_from_code['players'].keys():
+            print(f"Sending {event} to {player_id}")
+            list_room_members(player_id)
+            emit(event, data, to=player_id)
+
+
+def list_room_members(room):
+    # If using the internal method (not recommended for production)
+    namespace = '/'  # Default namespace
+    try:
+        members = socketio.server.manager.rooms[namespace][room]
+        print(f"Current members in room {room}: {list(members.keys())}")
+    except KeyError:
+        print(f"No such room {room} exists or it is empty.")
 
 
 @app.route('/lobby/<game_code>')
@@ -132,11 +164,11 @@ def on_create_game():
     player = 'player1'
     game_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
     room = game_code
-    #games[game_code] = {'players': [player], 'game_code': game_code}
-    #session['game_code'] = game_code
+    # games[game_code] = {'players': [player], 'game_code': game_code}
+    # session['game_code'] = game_code
     # emit('game_created', {'game_code': game_code}, room=request.sid) # New event kind of necessary.
     # return redirect(url_for('simple_game', game_code=game_code, player='player1'))
-    #return render_template('game.html', game_code=game_code, player=player)
+    # return render_template('game.html', game_code=game_code, player=player)
 
 
 @socketio.on('join_game')
@@ -148,6 +180,7 @@ def on_join_game(data):
     :param data: The data object containing the game_code.
     :return:
     """
+    return
     game_code = data['game_code'].upper()
     if game_code in games and len(games[game_code]['players']) < 2:
         join_room(game_code)
@@ -182,7 +215,6 @@ def on_move(data):
     if game_code and player_id in games[game_code]['players']:
         role = games[game_code]['players'][player_id]
         emit('update_position', {'role': role, 'direction': direction}, room=game_code)
-
 
 
 @app.route('/about')

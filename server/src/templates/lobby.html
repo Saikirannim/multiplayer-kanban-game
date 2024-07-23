@@ -8,11 +8,31 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         console.log('DOM loaded');
-        var socket = io();
+        //var socket = io();
+
+        var socket = io({
+            reconnection: true,
+            reconnectionDelay: 1000,
+            reconnectionDelayMax: 5000,
+            reconnectionAttempts: Infinity
+        });
+
+        socket.on('reconnect', function(attemptNumber) {
+            console.log('Reconnected after ' + attemptNumber + ' attempts');
+        });
+
+        socket.on('reconnect_attempt', function() {
+            console.log('Attempting to reconnect...');
+        });
 
         socket.on('redirect', function(data) {
             console.log('Redirecting to lobby page')
             window.location.href = data.url;  // Redirect the client to the lobby page
+        });
+
+        // Event listener for disconnect
+        socket.on('disconnect', function(reason) {
+            console.log('Disconnected:', reason);
         });
 
         // Listen for errors such as game full or not found
