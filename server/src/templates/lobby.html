@@ -8,42 +8,35 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         console.log('DOM loaded');
-        //var socket = io();
+        const gameCode = "{{ game_code }}";
+        var socket = io();
 
-        var socket = io({
-            reconnection: true,
-            reconnectionDelay: 1000,
-            reconnectionDelayMax: 5000,
-            reconnectionAttempts: Infinity
-        });
-
-        socket.on('reconnect', function(attemptNumber) {
-            console.log('Reconnected after ' + attemptNumber + ' attempts');
-        });
-
-        socket.on('reconnect_attempt', function() {
-            console.log('Attempting to reconnect...');
-        });
+        // When a new page is loaded, the request_id is changed and the server must be updated.
+        socket.emit('reapply_membership');
 
         socket.on('redirect', function(data) {
-            console.log('Redirecting to lobby page')
-            window.location.href = data.url;  // Redirect the client to the lobby page
+            console.log('Redirecting to ' + data.url);
+            window.location.href = data.url;
         });
 
-        // Event listener for disconnect
-        socket.on('disconnect', function(reason) {
-            console.log('Disconnected:', reason);
+        document.getElementById('startGameButton').addEventListener('click', function() {
+            socket.emit('start_game', {game_code: gameCode});
         });
 
-        // Listen for errors such as game full or not found
-        socket.on('error', function(data) {
-            alert(data.message);
+        socket.on('alert', function (data) {
+           alert(data.message);
+        });
+
+        socket.on('update_players', function (data) {
+            console.log('Updating players: ' + data.count);
+            document.getElementById('playerCount').innerText = data.count;
         });
     });
 
 </script>
 <body>
-    <h2>Waiting for Player 2...</h2>
+    <h2>Players in lobby: <span id="playerCount">1</span></h2>
     <h3>Game Code: {{ game_code }}</h3>
+    <button id="startGameButton">Start Game!</button>
 </body>
 </html>

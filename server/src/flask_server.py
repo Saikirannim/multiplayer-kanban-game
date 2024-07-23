@@ -4,6 +4,9 @@ import random
 import string
 import os
 
+USER_ID_TAG = 'user_id'
+MAX_PLAYERS = 2
+
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'secret!'
@@ -12,13 +15,29 @@ socketio = SocketIO(app, ping_interval=10, ping_timeout=5)
 # Dictionary to hold game rooms and their states
 games = {}
 
-# Initial position of the box
-# position = {'x': 50, 'y': 50}
+# Dictionary to hold the room code and the request ids of the players in the room.
+room_code_to_request_ids = {'default': []}
 
 players = {
     'player1': {'x': 50, 'y': 50},
     'player2': {'x': 250, 'y': 250}
 }
+
+
+@socketio.on('reapply_membership')
+def reapply_room_membership():
+    """
+    Reapply the room membership of all players in the games dictionary.
+    When pages are reloaded or new pages served, users session ids will change.
+    This method is called to reapply the room membership to the new request id.
+    :return:
+    """
+    user_id = session[USER_ID_TAG]
+    request_id = request.sid
+
+    for room_code, user_id_list in room_code_to_request_ids.items():
+        if user_id in user_id_list:
+            join_room(room=room_code, sid=request_id)
 
 
 def start():
@@ -34,8 +53,41 @@ def start():
 def main_page():
     """
     Load the main page of the website.
+    Establishes a session for the user so that a persistent websocket connection can be maintained.
     """
+    if USER_ID_TAG not in session:
+        session[USER_ID_TAG] = os.urandom(16).hex()
+
     return render_template('index.html', message='Hello, World!')
+
+
+def update_connection_state(request_id, game_code, user_id):
+    """
+    Update the connection state of the player.
+    Associate the player's request id with the game code (room).
+    :param request_id: The request id of the player used to identify their requests.
+    :param game_code: The game in which the player is participating. Represents the room.
+    :param user_id: The user id of the player. Attached to the session and may be associated with multiple request ids.
+    :return:
+    """
+
+    if not room_code_to_request_ids.get(game_code):
+        room_code_to_request_ids[game_code] = [user_id]
+    else:
+        room_code_to_request_ids[game_code].append(user_id)
+
+    join_room(room=game_code, sid=request_id)
+
+
+def get_session_user_id():
+    """
+    Create a session for the user with a unique user id if it does not already exist.
+    :return: The user id of the player.
+    """
+    if USER_ID_TAG not in session:
+        session[USER_ID_TAG] = os.urandom(16).hex()
+
+    return session[USER_ID_TAG]
 
 
 @socketio.on('create_lobby')
@@ -46,19 +98,19 @@ def on_create_lobby():
     The player is added to the room and their 'id' is stored to differentiate between players in the room.
     The player is then sent the lobby page with the game_code as a URL parameter until the second player joins.
     """
-    print('Request to create lobby')
     game_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5)).strip().upper()
-    # join_room(game_code)
 
-    # session['game_code'] = game_code
+    first_player_id = get_session_user_id()
+    request_id = request.sid
 
-    first_player_id = request.sid
-    join_room(first_player_id)
+    # Update the server state to store the game code and the request id of the player.
+    update_connection_state(request_id, game_code, first_player_id)
+
+    # Update the game state to store the game code and the player id.
     players_in_game = {first_player_id: 'player1'}
-
     games[game_code] = {'players': players_in_game, 'game_code': game_code}
-    #list_room_members(game_code)
 
+    # Notify the player that the game has been created, and they are waiting for a second player.
     emit('redirect', {'url': url_for('lobby', game_code=game_code)})
 
 
@@ -68,9 +120,6 @@ def can_join(game_code) -> bool:
     :param game_code: The game code to check.
     :return: True if the player can join, False otherwise.
     """
-    print('Game code exists: ', game_code in games)
-    print('Number of players: ', len(games[game_code]['players']))
-    print(games[game_code]['players'])
     return game_code in games and len(games[game_code]['players']) < 2
 
 
@@ -82,31 +131,28 @@ def on_join_lobby(data):
     :return:
     """
     game_code = data['game_code'].strip().upper()
-    print('Game code:', game_code, 'Type:', type(game_code))
-
-    print('Request to join lobby ', game_code)
 
     if can_join(game_code):
-        print('Joining lobby')
-        print('keys: ', games[game_code]['players'].keys())
-        print('id: ', request.sid)
+        second_player_id = get_session_user_id()
+        request_id = request.sid
 
-        second_player_id = request.sid
-        print('Before join:')
-        #list_room_members(game_code)
-        join_room(second_player_id)
+        players_in_game = len(games[game_code]['players'])
 
-        # session['game_code'] = game_code
+        # Check if the game is full, notify the player and do not allow them to join.
+        if players_in_game == MAX_PLAYERS:
+            emit('alert', {'message': 'Game is full!'})
+            return
 
-        games[game_code]['players'][second_player_id] = 'player2'
+        update_connection_state(request_id, game_code, second_player_id)
 
-        # Notify all members of the room that the second player has joined that the game is starting and serve the
-        # game page.
-        # print(games)
-        # print(session)
-        list_room_members(game_code)
-        #emit('redirect', {'url': url_for('game', game_code=game_code)}, to=game_code, broadcast=True)
-        send_to_all_players(game_code, 'redirect', {'url': url_for('game', game_code=game_code)})
+        games[game_code]['players'][second_player_id] = f'player{players_in_game + 1}'
+
+        print(games[game_code]['players'])
+
+        # Send the lobby to the second player.
+        emit('redirect', {'url': url_for('lobby', game_code=game_code)})
+        # Notify all players of the current number of players in the game.
+        emit('update_players', {'count': len(games[game_code]['players'])}, to=game_code, broadcast=True)
 
 
 def send_to_all_players(game_code, event, data):
@@ -136,6 +182,11 @@ def list_room_members(room):
         print(f"No such room {room} exists or it is empty.")
 
 
+@socketio.on('id_check')
+def id_check():
+    print(f"Current session id: {request.sid}")
+
+
 @app.route('/lobby/<game_code>')
 def lobby(game_code):
     """
@@ -152,60 +203,22 @@ def game(game_code):
     return render_template('game.html', game_code=game_code)
 
 
-@socketio.on('create_game')
-def on_create_game():
-    """
-    Create a new game as a result of a user request originating from the client index page.
-    Creates a random game code and stores the game state in the 'games' dictionary.
-    Creates a new player to represent the user who created the game.
-    Given that the game is being created, the player is assigned the role of 'player1'.
-    :return: The game.html page with the game_code as a URL parameter.
-    """
-    player = 'player1'
-    game_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
-    room = game_code
-    # games[game_code] = {'players': [player], 'game_code': game_code}
-    # session['game_code'] = game_code
-    # emit('game_created', {'game_code': game_code}, room=request.sid) # New event kind of necessary.
-    # return redirect(url_for('simple_game', game_code=game_code, player='player1'))
-    # return render_template('game.html', game_code=game_code, player=player)
+@socketio.on('start_game')
+def start_game(data):
+    if 'game_code' not in data or data['game_code'] not in games:
+        emit('alert', {'message': 'Game code not found!'})
+        return
 
+    game_code = data['game_code']
+    current_game = games[game_code]
 
-@socketio.on('join_game')
-def on_join_game(data):
-    """
-    Join an existing game as a result of a user request originating from the client index page.
-    The user must provide the game code to join the game.
-    Since the game is ongoing, the player is assigned the role of 'player2'.
-    :param data: The data object containing the game_code.
-    :return:
-    """
-    return
-    game_code = data['game_code'].upper()
-    if game_code in games and len(games[game_code]['players']) < 2:
-        join_room(game_code)
-        player = 'player2'
-        player_id = request.sid
-        games[game_code]['players'].append(player)
-        emit('game_joined', {'role': player}, room=player_id)
-        emit('player_joined', {'num_players': len(games[game_code]['players'])}, room=game_code)
-    else:
-        emit('error', {'message': 'Game is full or does not exist.'}, room=request.sid)
+    if len(current_game['players']) < 2:
+        emit('alert', {'message': 'Not enough players to start the game!'})
+        return
 
+    # Game exists and has the correct number of players.
+    emit('redirect', {'url': url_for('game', game_code=game_code)}, to=game_code, broadcast=True)
 
-# @socketio.on('join')
-# def on_join(data):
-#     room = data['room']
-#     join_room(room)
-#     games[room]['players'].append(request.sid)
-#     emit('player_joined', {'num_players': len(games[room]['players'])}, room=room)
-
-
-# @socketio.on('move')
-# def on_move(data):
-#     room = data['room']
-#     # Here would be your movement logic
-#     emit('update_position', data, room=room)
 
 @socketio.on('move')
 def on_move(data):
@@ -265,4 +278,5 @@ def handle_move(data):
 
 # Used for testing the server locally.
 if __name__ == '__main__':
+    # NOTE: When run locally, use two different browsers to test the game.
     socketio.run(app, debug=True, allow_unsafe_werkzeug=True)
