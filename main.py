@@ -1,8 +1,8 @@
+from server.src import create_app, socketio
 
-import server.src.flask_server as fc
+app = create_app(debug=True)
 
-# Used by Render hosting service to start the server.
 if __name__ == '__main__':
-    fc.start()
+    socketio.run(app, allow_unsafe_werkzeug=True)
 
 
