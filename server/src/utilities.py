@@ -1,8 +1,8 @@
 from flask import session
-from flask_socketio import join_room, SocketIO
+from flask_socketio import join_room, emit
 import os
-
-from server.src import socketio
+from . import game_logic
+from . import socketio
 
 USER_ID_TAG = 'user_id'
 
@@ -50,4 +50,26 @@ def list_room_members(room):
 
 
 def alert_client(message):
-    socketio.emit('alert', {'message': message})
+    emit('alert', {'message': message})
+
+
+def broadcast_player_count(game_code):
+    player_count = game_logic.get_number_of_players(game_code)
+    emit('update_players', {'count': player_count}, to=game_code, broadcast=True)
+
+
+def verify_game_code(game_code) -> bool:
+    """
+    Verify that the game code is valid. If not, alert the client.
+    :param game_code: The game code to verify.
+    :return: True if the game code is valid, False otherwise.
+    """
+    if not game_code:
+        alert_client('Game code not sent!')
+        return False
+
+    if not game_logic.game_exists(game_code):
+        alert_client('Game does not exist!')
+        return False
+
+    return True

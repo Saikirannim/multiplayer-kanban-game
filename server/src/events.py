@@ -76,7 +76,8 @@ def on_join_lobby(data):
     emit('redirect', {'url': url_for('main.lobby', game_code=game_code)})
 
     # Notify all players in the lobby of the current number of players in the game.
-    emit('update_players', {'count': players_in_game + 1}, to=game_code, broadcast=True)
+    utilities.broadcast_player_count(game_code)
+    #emit('update_players', {'count': players_in_game + 1}, to=game_code, broadcast=True)
 
 
 @socketio.on('start_game')
@@ -105,3 +106,13 @@ def start_game(data):
 @socketio.on('id_check')
 def id_check():
     print(f"Current session id: {request.sid}")
+
+
+@socketio.on('request_player_count')
+def request_player_count(data):
+    game_code = data['game_code']
+
+    if not utilities.verify_game_code(game_code):
+        return
+
+    utilities.broadcast_player_count(game_code)

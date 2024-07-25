@@ -14,6 +14,8 @@
         // When a new page is loaded, the request_id is changed and the server must be updated.
         socket.emit('reapply_membership');
 
+        socket.emit('request_player_count', {game_code: gameCode})
+
         socket.on('redirect', function(data) {
             console.log('Redirecting to ' + data.url);
             window.location.href = data.url;
