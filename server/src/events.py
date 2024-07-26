@@ -77,7 +77,6 @@ def on_join_lobby(data):
 
     # Notify all players in the lobby of the current number of players in the game.
     utilities.broadcast_player_count(game_code)
-    #emit('update_players', {'count': players_in_game + 1}, to=game_code, broadcast=True)
 
 
 @socketio.on('start_game')
