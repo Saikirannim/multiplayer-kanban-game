@@ -13,7 +13,8 @@
 
         $(document).ready(function () {
             const socket = io();
-            let locked = true; // Flag to prevent one player from moving while the other has not yet joined.
+
+            socket.emit('reapply_membership');
 
             // Control the player movement using arrow keys. Generates an event to signal the server.
             $(document).keydown(function (e) {
@@ -52,11 +53,6 @@
             socket.on('game_over', function (data) {
                 alert(data.winner + ' wins!');
                 location.reload(); // Reload the page to restart the game
-            });
-
-            // Listen for the game start event from the server and unlock player movement.
-            socket.on('game_start', function () {
-                locked = false;
             });
 
         });

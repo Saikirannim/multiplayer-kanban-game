@@ -10,6 +10,7 @@
 
         socket.on('redirect', function(data) {
             console.log(data)
+            socket.emit('id_check')
             window.location.href = data.url;  // Redirect the client to the lobby page
         });
 
