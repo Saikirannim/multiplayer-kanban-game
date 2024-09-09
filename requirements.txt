@@ -1,2 +1,6 @@
 Flask~=3.0.3
 flask_socketio==5.3.6
+# npm install cross-env --save-dev # For Windows
+# npm install --save-dev cpy-cli # Allows for copy on windows
+# npm install socket.io-client # Socket.io client
+

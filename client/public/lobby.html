@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lobby for {{ game_code }}</title>
+</head>
+<script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const gameCode = "{{ game_code }}";
+        console.log('Loaded with game code: ' + gameCode);
+
+        var socket = io();
+        var playerName = "";
+
+        // When a new page is loaded, the request_id is changed and the server must be updated.
+        socket.emit('reapply_membership');
+
+        socket.emit('request_player_count', {game_code: gameCode})
+
+        socket.on('redirect', function(data) {
+            console.log('Redirecting to ' + data.url);
+            window.location.href = data.url;
+        });
+
+        document.getElementById('startGameButton').addEventListener('click', function() {
+            socket.emit('start_game', {game_code: gameCode});
+        });
+
+        socket.on('alert', function (data) {
+           alert(data.message);
+        });
+
+        socket.on('update_players', function (data) {
+            console.log('Updating players: ' + data.count);
+            document.getElementById('playerCount').innerText = data.count;
+        });
+
+        socket.on('return_player_name', function (data) {
+            console.log('Player name from server: ' + data.player_name);
+            playerName = data.player_name;
+            document.getElementById('playerNameTextDisplay').innerText = playerName;
+        });
+    });
+
+</script>
+<body>
+    <h2>Players in lobby: <span id="playerCount">1</span></h2>
+    <h3>Game Code: {{ game_code }}</h3>
+    <button id="startGameButton">Start Game!</button>
+    <p>Playing as <span id="playerNameTextDisplay">{{ player_name }}</span></p>
+</body>
+</html>
