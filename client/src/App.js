@@ -8,7 +8,7 @@ const App = () => {
   return (
     <Routes>
         <Route path="/" element={<TitlePage />} />
-        <Route path="/lobby" element={<Lobby />} />
+        <Route path="/lobby/:playerName" element={<Lobby />} />
     </Routes>
   );
 };

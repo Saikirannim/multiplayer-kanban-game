@@ -52,7 +52,7 @@ const TitlePage = () => {
             console.log('Received valid player name: ' + name);
             console.log('Player name set to: ' + name);
 
-            navigate('/lobby');
+            navigate('/lobby/' + name);
         } else {
             console.log('Invalid player name: ' + name);
             alert('Invalid player name: ' + name);
