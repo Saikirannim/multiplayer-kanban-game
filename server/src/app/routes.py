@@ -1,44 +1,45 @@
-from flask import Blueprint, render_template, session
+from flask import Blueprint, send_file, abort
 import os
 
-main = Blueprint('main', __name__)
+# Location of the routes.py file.
+app_directory = os.path.dirname(os.path.abspath(__file__))
+
+# Location of the build directory relative to the routes.py file.
+build_directory = os.path.join(app_directory, '..', 'build')
+
+print(f'build_directory relative to routes.py: {build_directory}')
+
+main = Blueprint('main', __name__, static_folder=build_directory)
+
 USER_ID_TAG = 'user_id'
 
+def get_index_path():
+    return main.static_folder  # Serve index.html from the build directory directly
 
 @main.route('/')
-def main_page():
-    import os
-    print("Current working directory:", os.getcwd())
+@main.route('/<path:path>')
+def serve_react_app(path=''):
+    print(f'Received path: {path}')
+    print(f'Current directory: {os.getcwd()}')
+    print(f'static folder: {main.static_folder}')
 
-    """
-    Load the main page of the website.
-    Establishes a session for the user so that a persistent websocket connection can be maintained.
-    """
-    if USER_ID_TAG not in session:
-        session[USER_ID_TAG] = os.urandom(16).hex()
+    normalized_path = os.path.normpath(path)
 
-    return render_template('index.html', message='Hello, World!')
+    print(f'Normalized path: {normalized_path}')
 
+    # Check if the file exists in the build directory
+    full_file_path = os.path.join(main.static_folder, normalized_path)
+    absolute_path = os.path.abspath(full_file_path)
+    print(f'Checking full path: {full_file_path}')
+    print(f'Absolute path: {absolute_path}')
 
-@main.route('/lobby/<game_code>')
-def lobby(game_code):
-    """
-    Load the lobby page of the website.
-    """
-    return render_template('lobby.html', game_code=game_code)
-
-
-@main.route('/game/<game_code>')
-def game(game_code):
-    """
-    Load the game page of the website.
-    """
-    return render_template('game.html', game_code=game_code)
-
-
-@main.route('/about')
-def about_page():
-    """
-    Load the about page of the website.
-    """
-    return render_template('about.html')
+    if path != "" and os.path.exists(full_file_path):
+        print(f'Sending file: {full_file_path}')
+        try:
+            return send_file(full_file_path)
+        except Exception as e:
+            print(f'Error sending file: {e}')
+            abort(404)
+    else:
+        print('Sending index.html')
+        return send_file(os.path.join(main.static_folder, 'index.html'))

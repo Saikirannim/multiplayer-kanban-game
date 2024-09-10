@@ -13,7 +13,7 @@ def create_app(debug=False):
     
     # Construct the full path to the server/src/templates directory
     template_dir = os.path.join(current_dir, '..', 'templates')
-    static_dir = os.path.join(current_dir, '..', 'static')
+    static_dir = os.path.join(current_dir, '..', 'build')
     
     # Initialize the Flask app, specifying the templates folder
     app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)

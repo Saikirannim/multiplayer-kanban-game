@@ -3,11 +3,20 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import { BrowserRouter as Router } from 'react-router-dom'; // Import React Router
+import { SocketProvider } from './SocketContext'; // Import the SocketProvider
+import ErrorBoundary from './ErrorBoundary';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <SocketProvider>
+        <Router>
+          <App />
+        </Router>
+      </SocketProvider>
+    </ErrorBoundary>
   </React.StrictMode>
 );
 

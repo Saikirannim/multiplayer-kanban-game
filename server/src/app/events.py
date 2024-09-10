@@ -45,11 +45,11 @@ def on_create_lobby():
     # Notify the player that the game has been created, and they are waiting for additional player(s).
     emit('redirect', {'url': url_for('main.lobby', game_code=game_code)})
 
-@socketio.on('set_player_name')
+@socketio.on('request_set_player_name')
 def set_player_name(data):
     """
     Set the player name for the session. Game not started yet so no update to the game state.
-    :param data: Data from the client containing the game_code and the player name.
+    :param data: Data from the client containing t  1he game_code and the player name.
     :return:
     """
     print('Setting player name.')
