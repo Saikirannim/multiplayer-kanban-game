@@ -3,11 +3,12 @@ import './App.css';
 import React, { useState, useEffect } from 'react';
 import io from 'socket.io-client';
 import { useSocket } from './SocketContext'; // Import the useSocket hook
-
+import { useNavigate } from 'react-router-dom';  // Import the useNavigate hook
 
 
 const TitlePage = () => {
     const socket = useSocket(); // Use the useSocket hook to get the socket instance
+    const navigate = useNavigate();  // Initialize the navigate hook
 
     // State variable to store player name
     const [playerName, setPlayerName] = useState('');
@@ -19,14 +20,14 @@ const TitlePage = () => {
             alert(data.message);
         });
 
-        socket.on('badPlayerName', (data) => {
-            console.log('Bad player name: ' + data.message);
-            alert(data.message);
+        socket.on('confirm_player_name', (data) => {
+            console.log('Received confirm_player_name event from server');
+            handleSetPlayerNameResponse(data.player_name, data.is_valid);
         });
 
         return () => {
             socket.off('alert');
-            socket.off('badPlayerName');
+            socket.off('confirm_player_name');
         };
     }, [socket]);
 
@@ -45,6 +46,19 @@ const TitlePage = () => {
         // Emit player name to server
         socket.emit('request_set_player_name', { 'player_name' : playerName });
     };
+    
+    const handleSetPlayerNameResponse = (name, isValid) => {
+        if (isValid) {
+            console.log('Received valid player name: ' + name);
+            console.log('Player name set to: ' + name);
+
+            navigate('/lobby');
+        } else {
+            console.log('Invalid player name: ' + name);
+            alert('Invalid player name: ' + name);
+        }
+    };
+
 
     return (
         <div>

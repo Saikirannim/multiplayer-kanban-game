@@ -60,8 +60,10 @@ def set_player_name(data):
 
     session['player_name'] = player_name
 
-    utilities.alert_client(f'Player name set to {player_name}.')
-    print('Player name set to', session['player_name'])
+    emit('confirm_player_name', {'player_name': player_name, 'is_valid': True})
+
+    # utilities.alert_client(f'Player name set to {player_name}.')
+    # print('Player name set to', session['player_name'])
 
 
 @socketio.on('join_lobby')

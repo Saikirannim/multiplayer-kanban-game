@@ -1,12 +1,14 @@
 import React from 'react';
-import { BrowserRouter as Router, Route, Routes, Switch } from 'react-router-dom';
-import TitlePage from './TitlePage';  // Import TitlePage component
+import { Route, Routes } from 'react-router-dom';
+
+import TitlePage from './TitlePage'; 
+import Lobby from './Lobby';  
 
 const App = () => {
   return (
     <Routes>
-        {/* Define a route for the title page */}
         <Route path="/" element={<TitlePage />} />
+        <Route path="/lobby" element={<Lobby />} />
     </Routes>
   );
 };
