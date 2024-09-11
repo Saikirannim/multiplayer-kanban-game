@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multiplayer Game</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.0.4/pixi.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.4.1/socket.io.js"></script>
+</head>
+<body>
+  <script>
+    const app = new PIXI.Application({ width: 800, height: 600, backgroundColor: 0x1099bb });
+    document.body.appendChild(app.view);
+
+    const players = {};
+    const socket = io();
+
+    // Listen for current players when joining the game
+    socket.on('currentPlayers', (allPlayers) => {
+      for (const id in allPlayers) {
+        createPlayer(id, allPlayers[id].x, allPlayers[id].y);
+      }
+    });
+
+    // Listen for new players joining the game
+    socket.on('newPlayer', (newPlayer) => {
+      createPlayer(newPlayer.id, newPlayer.x, newPlayer.y);
+    });
+
+    // Listen for player movement updates
+    socket.on('playerMoved', (data) => {
+      if (players[data.id]) {
+        players[data.id].x = data.x;
+        players[data.id].y = data.y;
+      }
+    });
+
+    // Listen for player disconnection
+    socket.on('playerDisconnected', (id) => {
+      if (players[id]) {
+        app.stage.removeChild(players[id]);
+        delete players[id];
+      }
+    });
+
+    // Create a player sprite
+    function createPlayer(id, x, y) {
+      const player = new PIXI.Sprite(PIXI.Texture.WHITE);
+      player.width = 50;
+      player.height = 50;
+      player.x = x;
+      player.y = y;
+      app.stage.addChild(player);
+      players[id] = player;
+    }
+
+    // Move the local player with arrow keys
+    document.addEventListener('keydown', (event) => {
+      const localPlayer = players[socket.id];
+      if (localPlayer) {
+        if (event.key === 'ArrowRight') localPlayer.x += 10;
+        if (event.key === 'ArrowLeft') localPlayer.x -= 10;
+        if (event.key === 'ArrowUp') localPlayer.y -= 10;
+        if (event.key === 'ArrowDown') localPlayer.y += 10;
+
+        // Emit the new position to the server
+        socket.emit('move', { x: localPlayer.x, y: localPlayer.y });
+      }
+    });
+  </script>
+</body>
+</html>
