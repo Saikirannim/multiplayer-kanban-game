@@ -20,14 +20,14 @@ const TitlePage = () => {
             alert(data.message);
         });
 
-        socket.on('confirm_player_name', (data) => {
+        socket.on('player_name_set', (data) => {
             console.log('Received confirm_player_name event from server');
-            handleSetPlayerNameResponse(data.player_name, data.is_valid);
+            handleSetPlayerNameResponse(data.player_name);
         });
 
         return () => {
             socket.off('alert');
-            socket.off('confirm_player_name');
+            socket.off('player_name_set');
         };
     }, [socket]);
 
@@ -44,19 +44,12 @@ const TitlePage = () => {
         }
 
         // Emit player name to server
-        socket.emit('request_set_player_name', { 'player_name' : playerName });
+        socket.emit('set_player_name', { 'player_name' : playerName });
     };
     
-    const handleSetPlayerNameResponse = (name, isValid) => {
-        if (isValid) {
-            console.log('Received valid player name: ' + name);
-            console.log('Player name set to: ' + name);
-
-            navigate('/lobby/' + name);
-        } else {
-            console.log('Invalid player name: ' + name);
-            alert('Invalid player name: ' + name);
-        }
+    const handleSetPlayerNameResponse = (name) => {
+        console.log('Player name set: ' + name);
+        navigate('/lobby/' + name);
     };
 
 

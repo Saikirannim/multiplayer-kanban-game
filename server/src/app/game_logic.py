@@ -1,7 +1,42 @@
 import config
+from . import game_instance
 
-# Dictionary to hold game rooms and their states
+# Dictionary to hold game rooms and their states.
+# Maps game code strrings to a game_instance object.
 games = {}
+
+def game_exists(game_code) -> bool:
+    """
+    Check if a game exists.
+    :param game_code: The game code to check.
+    :return: True if the game exists, False otherwise.
+    """
+    return game_code in games
+
+def get_game(game_code):
+    """
+    Get the game instance for a game. Use in conjunction with game_exists.
+    :param game_code: The game code to get the game instance for.
+    :return: The game instance if present, None otherwise.
+    """
+    if game_code not in games:
+        return None
+    
+    return games[game_code]
+
+def create_game(game_code) -> bool:
+    """
+    Create a new game instance.
+    :param game_code: The game code to create the game instance for.
+    :return: True if the game was created, False otherwise.
+    """
+    if game_exists(game_code):
+        return False
+
+    games[game_code] = game_instance.GameInstance(game_code)
+
+    return True
+
 
 
 def add_player_to_game(player_id, player_name, game_code):

@@ -6,6 +6,9 @@ from . import socketio
 
 USER_ID_TAG = 'user_id'
 
+SESSION_USERNAME = 'username'
+SESSION_GAME_CODE = 'game_code'
+
 # Dictionary to hold the room code and the request ids of the players in the room.
 room_code_to_request_ids = {'default': []}
 
@@ -92,3 +95,10 @@ def validate_player_name(potential_player_name) -> bool:
         return False
     
     return True
+
+def generate_game_code():
+    """
+    Generate a random 6-digit game code.
+    :return: A game code.
+    """
+    return os.urandom(3).hex().upper()
