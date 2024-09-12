@@ -1,3 +1,4 @@
+# DO NOT MERGE WITH MAIN, BRANCH ONLY FOR TESTING PURPOSE
 # ENGR302-Group-S2
 
 ## Deploy project to webserver
