@@ -1,3 +1,24 @@
+# Client Directory Information:
+
+## Directory Structure
+server/
+├── src/
+│   ├── app/
+|   |   ├── __init__.py
+│   │   ├── events.py
+│   │   ├── game_logic.py
+│   │   ├── routes.py
+│   │   └── utilities.py
+│   ├── static/
+│   │   ├── css/
+│   │   └── js/
+│   └── templates/
+└── test/
+
+
+
+
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
