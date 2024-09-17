@@ -43,7 +43,9 @@ def request_player_name():
 
 @socketio.on(ON_CREATE_GAME)
 def create_game():
-    # Create a random game code.
+    """
+    Create a game with a unique game code. When a client requests it.
+    """
     game_code = utilities.generate_game_code()
 
     result = game_logic.create_game(game_code)
@@ -58,6 +60,11 @@ def create_game():
 
 @socketio.on(ON_JOIN_GAME)
 def join_game(data):
+    """
+    Join a game with the given game code. When a client requests it.
+
+    :param data: Data from the client containing the game code. Contsains the code of the game the client wants to join.
+    """
     game_code = data[SESSION_GAME_CODE]
     player_name = session[SESSION_PLAYER_NAME]
 
@@ -79,8 +86,15 @@ def join_game(data):
 
     join_room(room=game_code)
 
-    emit(EMIT_GAME_JOINED, {SESSION_GAME_CODE: game_code})
-    emit(EMIT_PLAYER_NAMES, {SESSION_GAME_CODE: game_code}, room=game_code, broadcast=True)
+    player_names = game_instance.players()
+
+    emit(EMIT_GAME_JOINED, {SESSION_GAME_CODE: game_code}) # Inform the requesting client that they have joined the game.
+    emit(EMIT_PLAYER_NAMES, {'player_names': player_names}, room=game_code, broadcast=True) # Broadcast an updated player list to all clients in the game.
+    emit(EMIT_CHAT_CLIENT, # Broadcast a message to all clients in the game that a new player has joined.
+        {'message': f'{player_name} has joined the game.', 'senderName': 'Server'}, 
+        room=game_code, 
+        broadcast=True,
+        skip_sid=request.sid)
 
 @socketio.on(ON_CHAT_SERVER)
 def handle_chat_message(data):

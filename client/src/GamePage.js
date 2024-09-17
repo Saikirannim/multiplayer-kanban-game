@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSocket } from './SocketContext';
+import PlayerList from './PlayerList';
 import './GamePage.css'; // Import the CSS file
 
 const GamePage = () => {
@@ -10,8 +11,7 @@ const GamePage = () => {
   // State to manage the chat messages and the current message being typed
   const [chatMessages, setChatMessages] = useState([]);
   const [currentMessage, setCurrentMessage] = useState('');
-
-
+  const [players, setPlayerNames] = useState(["dipshit", "dipshit2"]);
 
   useEffect(() => {
 
@@ -36,6 +36,7 @@ const GamePage = () => {
 
     socket.on('player_names', (data) => {
       console.log('Received player_names event from server');
+      setPlayerNames(data.player_names);
       console.log(data);
     });
 
@@ -87,6 +88,9 @@ const GamePage = () => {
           />
           <button onClick={handleOutgoingChat} className="chat-button">Send</button>
         </div>
+      </div>
+      <div>
+        <PlayerList players={players} />
       </div>
     </div>
   );
