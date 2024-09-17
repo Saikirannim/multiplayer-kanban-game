@@ -1,0 +1,26 @@
+MAX_PLAYERS = 4
+
+# Constants associated with maintaining a client's session data (username ect).
+SESSION_PLAYER_NAME = 'player_name'
+SESSION_GAME_CODE = 'game_code'
+
+# Socket IO emit event names.
+EMIT_ALERT = 'alert'                        # Alert the client with a message.
+EMIT_ERROR = 'error'                        # Alert the client with an error message.
+EMIT_GAME_STARTED = 'game_started'          # Notify all players that the game has started.
+EMIT_PLAYER_NAMES = 'player_names'          # Send a client the players in an exiting game.
+EMIT_PLAYER_NAME_SET = 'player_name_set'    # Notify the client that the player name has been set.
+EMIT_PLAYER_NAME = 'player_name'            # Send the client their player name.
+EMIT_GAME_CREATED = 'game_created'          # Notify the client that a game has been created.
+EMIT_GAME_JOINED = 'game_joined'            # Notify the client that they have joined a game.
+EMIT_CHAT_CLIENT = 'chat_client'            # Send a chat message to the client.
+
+
+# Socket IO on event names.
+ON_CREATE_GAME = 'create_game'              # Client requests to create a new game.
+ON_JOIN_GAME = 'join_game'                  # Client requests to join an existing game.
+ON_START_GAME = 'start_game'                # Client requests to start a game where all players (should) have joined.
+ON_GET_PLAYER_NAMES = 'get_player_names'    # Client requests the players in an game existing game.
+ON_SET_PLAYER_NAME = 'set_player_name'      # Client requests to set their player name.
+ON_GET_PALYER_NAME = 'get_player_name'      # Client requests their player name.
+ON_CHAT_SERVER = 'chat_server'              # Client sends a chat message to the server.

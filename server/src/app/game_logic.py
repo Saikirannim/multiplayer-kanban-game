@@ -1,0 +1,88 @@
+import config
+from . import game_instance
+
+# Dictionary to hold game rooms and their states.
+# Maps game code strrings to a game_instance object.
+games = {}
+
+def game_exists(game_code) -> bool:
+    """
+    Check if a game exists.
+    :param game_code: The game code to check.
+    :return: True if the game exists, False otherwise.
+    """
+    return game_code in games
+
+def get_game(game_code):
+    """
+    Get the game instance for a game. Use in conjunction with game_exists.
+    :param game_code: The game code to get the game instance for.
+    :return: The game instance if present, None otherwise.
+    """
+    if game_code not in games:
+        return None
+    
+    return games[game_code]
+
+def create_game(game_code) -> bool:
+    """
+    Create a new game instance.
+    :param game_code: The game code to create the game instance for.
+    :return: True if the game was created, False otherwise.
+    """
+    if game_exists(game_code):
+        return False
+
+    games[game_code] = game_instance.GameInstance(game_code)
+
+    return True
+
+
+
+def add_player_to_game(player_id, player_name, game_code):
+    """
+    Add a player to the game.
+    """
+    # Update the game state to store the game code and the player id.
+    player_to_add = {player_id: player_name}
+
+    if game_code in games:
+        games[game_code]['players'].update(player_to_add)
+    else:
+        games[game_code] = {'players': player_to_add, 'game_code': game_code}
+
+
+def can_join(game_code) -> bool:
+    """
+    Check if a player can join a game.
+    :param game_code: The game code to check.
+    :return: True if the player can join, False otherwise.
+    """
+    return game_exists(game_code) and len(games[game_code]['players']) < config.Config.MAX_PLAYERS
+
+
+def game_exists(game_code):
+    """
+    Check if a game exists.
+    :param game_code: The game code to check.
+    :return: True if the game exists, False otherwise.
+    """
+    return game_code in games
+
+
+def get_number_of_players(game_code):
+    """
+    Get the number of players in a game.
+    :param game_code: The game code to check.
+    :return: The number of players in the game.
+    """
+    return len(games[game_code]['players'])
+
+
+def game_is_full(game_code):
+    """
+    Check if a game is full.
+    :param game_code: The game code to check.
+    :return: True if the game is full, False otherwise.
+    """
+    return get_number_of_players(game_code) == config.Config.MAX_PLAYERS
