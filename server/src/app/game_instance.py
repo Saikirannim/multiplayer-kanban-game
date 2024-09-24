@@ -20,6 +20,9 @@ class GameInstance:
     
         self.player_names.append(player)
         return True
+    
+    def has_player(self, player_name) -> bool:
+        return player_name in self.player_names
 
     def players(self) -> list:
         return self.player_names
