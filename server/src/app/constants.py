@@ -14,7 +14,7 @@ EMIT_PLAYER_NAME = 'player_name'            # Send the client their player name.
 EMIT_GAME_CREATED = 'game_created'          # Notify the client that a game has been created.
 EMIT_GAME_JOINED = 'game_joined'            # Notify the client that they have joined a game.
 EMIT_CHAT_CLIENT = 'chat_client'            # Send a chat message to the client.
-EMIT_TERMINAL = 'terminal_client'           # Send a message to the terminal of a client.
+EMIT_TERMINAL = 'terminal_server'           # Send a message to the terminal of a client.
 
 
 # Socket IO on event names.
@@ -26,4 +26,4 @@ ON_SET_PLAYER_NAME = 'set_player_name'      # Client requests to set their playe
 ON_GET_PALYER_NAME = 'get_player_name'      # Client requests their player name.
 ON_CHAT_SERVER = 'chat_server'              # Client sends a chat message to the server.
 ON_DISCONNECT = 'disconnect'                # Client disconnects from the server.
-ON_TERMINAL = 'terminal_server'             # Client sends a message from the development console.
+ON_TERMINAL = 'terminal_client'             # Client sends a message from the development console.
