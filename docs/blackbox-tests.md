@@ -1,7 +1,5 @@
 # Black-box tests
 
----
-
 ### Testing outline
 
 1. Blackbox tests are made according to the UML diagram.
