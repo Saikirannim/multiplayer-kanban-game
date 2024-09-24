@@ -2,7 +2,7 @@ import config
 from . import game_instance
 
 # Dictionary to hold game rooms and their states.
-# Maps game code strrings to a game_instance object.
+# Maps game code strings to a game_instance object.
 games = {}
 
 def game_exists(game_code) -> bool:
@@ -76,7 +76,7 @@ def get_number_of_players(game_code):
     :param game_code: The game code to check.
     :return: The number of players in the game.
     """
-    return len(games[game_code]['players'])
+    return len(games[game_code].player_count())
 
 
 def game_is_full(game_code):
@@ -86,3 +86,13 @@ def game_is_full(game_code):
     :return: True if the game is full, False otherwise.
     """
     return get_number_of_players(game_code) == config.Config.MAX_PLAYERS
+
+def run_cleanup():
+    """
+    Run cleanup on the game instances.
+    Remove any games that have no players.
+    """
+    for game_code in games:
+        if get_number_of_players(game_code) == 0:
+            print(f'Cleaning up game {game_code}')
+            del games[game_code]
