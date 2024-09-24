@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSocket } from './SocketContext';
 import PlayerList from './PlayerList';
+import DevConsole from './DevConsole'; // Import the Console component
 import './GamePage.css'; // Import the CSS file
 
 const GamePage = () => {
@@ -91,6 +92,10 @@ const GamePage = () => {
       </div>
       <div>
         <PlayerList players={players} />
+      </div>
+      {/* Development Console */}
+      <div>
+        <DevConsole />
       </div>
     </div>
   );
