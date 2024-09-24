@@ -22,14 +22,10 @@ class Player:
     def get_tasks(self):
         return self.tasks
     
-    def pick_task(self, tasks_list):
+    def pick_task(self, task):
         # Check if there are tasks left to pick
-        if tasks_list.len() != 0:
-            task = tasks_list.pop()
-            self.tasks.append(task)
-            scoreboard.update_progress(task)
-        else:
-            raise ValueError("No tasks left to pick")
+        self.tasks.append(task)
+        scoreboard.update_progress(task)
         
 
     def complete_task(self, task):

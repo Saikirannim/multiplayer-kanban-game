@@ -12,7 +12,7 @@ class TaskCard:
         return self.card_description
     
     def assign_task(self, player):
-        pass
+        player.pick_task(self)
 
     def complete_task(self, player):
-        pass
+        player.complete_task(self)
