@@ -111,21 +111,48 @@ def handle_disconnect():
     """
     Handle a client disconnecting from the server.
     """
+    print('Client disconnect event triggered.')
+
+    # Required fields not in session data. No need to continue.
+    if not utilities.validate_session_data():
+        print('Session data not set, disconnect event complete.')
+        return
+    
+    # Session data is valid. Continue with disconnect logic.
     game_code = session[SESSION_GAME_CODE]
     player_name = session[SESSION_PLAYER_NAME]
 
-    if game_code:
-        game_instance = game_logic.get_game(game_code)
-        result = game_instance.remove_player(player_name)
-
-        if not result:
-            print(f'Failed to remove player {player_name} from game {game_code}')
-            return
-
-        player_names = game_instance.players()
-
-        emit(EMIT_PLAYER_NAMES, {'player_names': player_names}, room=game_code, broadcast=True)
-        emit(EMIT_CHAT_CLIENT, {'message': f'{player_name} has left the game.', 'senderName': 'Server'}, room=game_code, broadcast=True)
-
-
+    # Game code not in session data. No need to continue.
+    if not game_logic.game_exists(game_code):
+        print(f'Game {game_code} does not exist.')
+        return
     
+    game_instance = game_logic.get_game(game_code)
+    
+    # Player is not in the game. No need to remove them.
+    if not game_instance.has_player(player_name):
+        print(f'Player {player_name} is not in game {game_code}')
+        return
+    
+    result = game_instance.remove_player(player_name)
+
+    if not result:
+        print(f'Failed to remove player {player_name} from game {game_code}')
+        return
+    
+    # Remove any games that are empty.
+    game_logic.run_cleanup()
+
+    # Check if the game is now removed, if so, no need to continue.
+    if not game_logic.game_exists(game_code):
+        print(f'Game {game_code} does not exist. no need to broadcast disconnect.')
+        return
+    
+    # Game still has players, the disconnect needs to be broadcasted.
+    player_names = game_instance.players()
+
+    # Broadcast the updated player list to all clients in the game.
+    emit(EMIT_PLAYER_NAMES, {'player_names': player_names}, room=game_code, broadcast=True)
+
+    # Broadcast a chat message to all clients in the game that a player has left.
+    emit(EMIT_CHAT_CLIENT, {'message': f'{player_name} has left the game.', 'senderName': 'Server'}, room=game_code, broadcast=True)
