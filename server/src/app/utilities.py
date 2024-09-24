@@ -3,53 +3,7 @@ from flask_socketio import join_room, emit
 import os
 from . import game_logic
 from . import socketio
-
-USER_ID_TAG = 'user_id'
-
-SESSION_USERNAME = 'username'
-SESSION_GAME_CODE = 'game_code'
-
-# Dictionary to hold the room code and the request ids of the players in the room.
-room_code_to_request_ids = {'default': []}
-
-
-def update_connection_state(request_id, game_code, user_id):
-    """
-    Update the connection state of the player.
-    Associate the player's request id with the game code (room).
-    :param request_id: The request id of the player used to identify their requests.
-    :param game_code: The game in which the player is participating. Represents the room.
-    :param user_id: The user id of the player. Attached to the session and may be associated with multiple request ids.
-    :return:
-    """
-
-    if not room_code_to_request_ids.get(game_code):
-        room_code_to_request_ids[game_code] = [user_id]
-    else:
-        room_code_to_request_ids[game_code].append(user_id)
-
-    join_room(room=game_code, sid=request_id)
-
-
-def get_session_user_id():
-    """
-    Create a session for the user with a unique user id if it does not already exist.
-    :return: The user id of the player.
-    """
-    if USER_ID_TAG not in session:
-        session[USER_ID_TAG] = os.urandom(16).hex()
-
-    return session[USER_ID_TAG]
-
-
-def list_room_members(room):
-    # If using the internal method (not recommended for production)
-    namespace = '/'  # Default namespace
-    try:
-        members = socketio.server.manager.rooms[namespace][room]
-        print(f"Current members in room {room}: {list(members.keys())}")
-    except KeyError:
-        print(f"No such room {room} exists or it is empty.")
+from .constants import *
 
 
 def alert_client(message):
@@ -109,7 +63,7 @@ def validate_session_data():
     Check if the player's name and game code are set.
     :return: True if the session data is valid, False otherwise.
     """
-    if not session.get(SESSION_USERNAME):
+    if not session.get(SESSION_PLAYER_NAME):
         print('Player name not set in session.')
         return False
 
