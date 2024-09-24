@@ -87,12 +87,13 @@ def game_is_full(game_code):
     """
     return get_number_of_players(game_code) == config.Config.MAX_PLAYERS
 
-def run_cleanup():
+def delete_game(game_code):
     """
-    Run cleanup on the game instances.
-    Remove any games that have no players.
+    Delete a game.
+    :param game_code: The game code to delete.
     """
-    for game_code in games:
-        if get_number_of_players(game_code) == 0:
-            print(f'Cleaning up game {game_code}')
-            del games[game_code]
+    if game_exists(game_code):
+        print(f'Deleting game {game_code}')
+        del games[game_code]
+    
+    print(f'Game {game_code} does not exist, cannot delete.')
