@@ -103,5 +103,6 @@ def delete_game(game_code):
     if game_exists(game_code):
         print(f'Deleting game {game_code}')
         del games[game_code]
+        return
     
     print(f'Game {game_code} does not exist, cannot delete.')
