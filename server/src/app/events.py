@@ -81,6 +81,8 @@ def join_game(data):
         print(f'Player {player_name} failed to join game {game_code}')
         utilities.alert_client('Failed to join game!')
         return
+    
+    session[SESSION_GAME_CODE] = game_code
 
     print(f'Player {player_name} joined game {game_code}')
 
@@ -103,6 +105,27 @@ def handle_chat_message(data):
     
     # Broadcast the message to all connected clients
     emit(EMIT_CHAT_CLIENT, {'message': message, 'senderName': sender_name}, broadcast=True)
+
+@socketio.on(ON_DISCONNECT)
+def handle_disconnect():
+    """
+    Handle a client disconnecting from the server.
+    """
+    game_code = session[SESSION_GAME_CODE]
+    player_name = session[SESSION_PLAYER_NAME]
+
+    if game_code:
+        game_instance = game_logic.get_game(game_code)
+        result = game_instance.remove_player(player_name)
+
+        if not result:
+            print(f'Failed to remove player {player_name} from game {game_code}')
+            return
+
+        player_names = game_instance.players()
+
+        emit(EMIT_PLAYER_NAMES, {'player_names': player_names}, room=game_code, broadcast=True)
+        emit(EMIT_CHAT_CLIENT, {'message': f'{player_name} has left the game.', 'senderName': 'Server'}, room=game_code, broadcast=True)
 
 
     
