@@ -102,3 +102,19 @@ def generate_game_code():
     :return: A game code.
     """
     return os.urandom(3).hex().upper()
+
+def validate_session_data():
+    """
+    Validate the session data.
+    Check if the player's name and game code are set.
+    :return: True if the session data is valid, False otherwise.
+    """
+    if not session.get(SESSION_USERNAME):
+        print('Player name not set in session.')
+        return False
+
+    if not session.get(SESSION_GAME_CODE):
+        print('Game code not set in session.')
+        return False
+
+    return True
