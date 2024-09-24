@@ -1,3 +1,5 @@
+from server.src.app.game_state.game_board import GameBoard
+from server.src.app.game_state.task_card import TaskCard
 from .constants import MAX_PLAYERS
 
 class GameInstance:
@@ -35,4 +37,42 @@ class GameInstance:
             self.player_names.remove(player_name)
             return True
         return False
+    
+    def parse_command(self, game_code, message):
+        message_parts = message.split(' ')
+        command = message_parts[0]
+        # create game instance
+        cards = []
+        for i in range(1, 20):
+            card = TaskCard('task' + str(i), 'description' + str(i))
+            cards.append(card)
+        # create the game board
+        col, row = (6, 6)
+        board =[[1]*col]*row
+        game = GameBoard(board, self.player_names, 0, cards)
+        # commands: move, pick, complete
+        if command == 'move':
+            # move player to a new position
+            distance = int(message_parts[1])
+            game.move_player(self.player_names[0], distance)
+        elif command == 'pick':
+            # pick a task card
+            choice = str(message_parts[1])
+            for i in range(len(cards)):
+                if cards[i].getname() == choice:
+                    task = cards.pop(i)
+                    task.assign_task(self.player_names[0])
+                else:
+                    return 'Invalid task card choice'
+        elif command == 'complete':
+            # complete a task card
+            choice = str(message_parts[1])
+            for i in range(len(self.player_names[0].get_tasks())):
+                if self.player_names[0].get_tasks()[i].getname() == choice:
+                    task = self.player_names[0].get_tasks().pop(i)
+                    task.complete_task(self.player_names[0])
+                else:
+                    return 'Invalid task card choice'
+        else:
+            return 'Invalid command'
         
