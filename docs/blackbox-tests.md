@@ -20,6 +20,10 @@ Expected: Players are moving in order.<br>
 Unexpected: Player who does not have their turn tries to move.<br>
 Boundary: Player tries to move twice in one turn.<br>
 
+Expected: When both dice roll, the player can move in a range from the lower number rolled and the higher number rolled.<br>
+Expected: When both dice roll the same number it gives a range from 1 to the number rolled on both dice.<br>
+
+
 #### Abilities
 
 Expected: Project Manager uses ability on their turn.<br>
