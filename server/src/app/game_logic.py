@@ -76,7 +76,7 @@ def get_number_of_players(game_code):
     :param game_code: The game code to check.
     :return: The number of players in the game.
     """
-    return len(games[game_code].player_count())
+    return games[game_code].player_count()
 
 
 def game_is_full(game_code):
