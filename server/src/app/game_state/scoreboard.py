@@ -6,5 +6,17 @@ class Scoreboard:
         self.doing = doing
         self.done = done
 
-    def update_progress(self, player, task_card):
-        pass
+    def update_progress(self, task_card):
+        # Check if the task card is in the todo list
+        # If it is, move it to the doing list as it has been picked up by a player
+        if task_card in self.todo:
+            self.todo.remove(task_card)
+            self.doing.append(task_card)
+        # Check if the task card is in the doing list
+        # If it is, move it to the done list as it has been completed by a player
+        elif task_card in self.doing:
+            self.doing.remove(task_card)
+            self.done.append(task_card)
+        # If the task card is not in the todo or doing list, raise an error
+        else:
+            raise ValueError("Task not found in scoreboard")

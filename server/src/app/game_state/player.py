@@ -27,7 +27,7 @@ class Player:
         if tasks_list.len() != 0:
             task = tasks_list.pop()
             self.tasks.append(task)
-            scoreboard.update_progress(self, task)
+            scoreboard.update_progress(task)
         else:
             raise ValueError("No tasks left to pick")
         
@@ -37,6 +37,6 @@ class Player:
         if task in self.tasks:
             # Remove the task from the player's task list
             self.tasks.remove(task)
-            scoreboard.update_progress(self, task)
+            scoreboard.update_progress(task)
         else:
             raise ValueError("Task not found in player's task list")
