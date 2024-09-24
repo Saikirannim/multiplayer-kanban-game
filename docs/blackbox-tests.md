@@ -48,3 +48,14 @@ Unexpected: Player tries to work on a card that doesn't correspond to the room t
 Unexpected: Player tries to work on a card when it is not their turn.<br>
 Unexpected: Player tries to work on a card outside of any special room.<br>
 Unexpected: Player tries to work on a card when they have no actions left in their turn.<br>
+
+#### Rounds
+
+Expected: Test that round count is going up after each round.<br>
+Expected: Make sure game has ended after max round number has been reached.<br>
+Expected: Check that order players go in is the same after a round.<br>
+Expected: Check that round number is 1 when game starts.<br>
+
+#### Chance Cards
+
+**We don't currently have the chance cards done so tests for the chance cards will have to wait**
