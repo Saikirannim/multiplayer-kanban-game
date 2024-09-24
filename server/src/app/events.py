@@ -175,4 +175,4 @@ def handle_terminal_message(data):
 
     utilities.send_to_console(response) # for testing purposes
 
-    #game_logic.parse_command(game_code, message)
+    game_logic.parse_command(game_code, command)
