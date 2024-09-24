@@ -24,3 +24,4 @@ ON_GET_PLAYER_NAMES = 'get_player_names'    # Client requests the players in an 
 ON_SET_PLAYER_NAME = 'set_player_name'      # Client requests to set their player name.
 ON_GET_PALYER_NAME = 'get_player_name'      # Client requests their player name.
 ON_CHAT_SERVER = 'chat_server'              # Client sends a chat message to the server.
+ON_DISCONNECT = 'disconnect'                # Client disconnects from the server.

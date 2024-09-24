@@ -10,6 +10,9 @@ class GameInstance:
     def game_is_full(self) -> bool:
         return len(self.player_names) == self.max_players
     
+    def player_count(self) -> int:
+        return len(self.player_names)
+    
     def add_player(self, player) -> bool:
         if self.game_is_full():
             print('Game is full.')
@@ -17,6 +20,9 @@ class GameInstance:
     
         self.player_names.append(player)
         return True
+    
+    def has_player(self, player_name) -> bool:
+        return player_name in self.player_names
 
     def players(self) -> list:
         return self.player_names
