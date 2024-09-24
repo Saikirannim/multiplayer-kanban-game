@@ -69,6 +69,14 @@ def game_exists(game_code):
     """
     return game_code in games
 
+def game_is_empty(game_code):
+    """
+    Check if a game is empty.
+    :param game_code: The game code to check.
+    :return: True if the game is empty, False otherwise.
+    """
+    return get_number_of_players(game_code) == 0
+
 
 def get_number_of_players(game_code):
     """
