@@ -140,12 +140,11 @@ def handle_disconnect():
         print(f'Failed to remove player {player_name} from game {game_code}')
         return
     
-    # Remove any games that are empty.
-    game_logic.run_cleanup()
+    print(f'Player {player_name} removed from game {game_code}')
 
-    # Check if the game is now removed, if so, no need to continue.
-    if not game_logic.game_exists(game_code):
-        print(f'Game {game_code} does not exist. no need to broadcast disconnect.')
+    # Game is empty, delete it.
+    if game_logic.game_is_empty(game_code):
+        game_logic.delete_game(game_code)
         return
     
     # Game still has players, the disconnect needs to be broadcasted.
