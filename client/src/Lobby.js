@@ -34,7 +34,7 @@ const LobbyPage = () => {
     };
 
 
-  }, [socket]);
+  }, [socket, handleJoinGame, requestJoinGameWithCode]);
 
   /**
    * Sends a request to the server to create a new game.

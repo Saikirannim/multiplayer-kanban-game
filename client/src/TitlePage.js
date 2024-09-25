@@ -29,7 +29,7 @@ const TitlePage = () => {
             socket.off('alert');
             socket.off('player_name_set');
         };
-    }, [socket]);
+    }, [socket, handleSetPlayerNameResponse]);
 
     /**
      * Sends a request to the server to set the player name provided it is not empty.
