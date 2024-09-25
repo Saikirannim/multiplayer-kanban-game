@@ -155,3 +155,24 @@ def handle_disconnect():
 
     # Broadcast a chat message to all clients in the game that a player has left.
     emit(EMIT_CHAT_CLIENT, {'message': f'{player_name} has left the game.', 'senderName': 'Server'}, room=game_code, broadcast=True)
+
+@socketio.on(ON_TERMINAL)
+def handle_terminal_message(data):
+    """
+    Handle a message from the development console.
+    """
+
+    if not utilities.validate_session_data():
+        print('Session data not set, terminal cannot complete.')
+        return
+    
+    game_code = session[SESSION_GAME_CODE]
+    player_name = session[SESSION_PLAYER_NAME]
+    
+    command = data['command']
+    print(f'Terminal command recieved: {command}')
+    response  = f'Terminal command recieved: {command}'
+
+    utilities.send_to_console(response) # for testing purposes
+
+    game_logic.parse_command(game_code, command)

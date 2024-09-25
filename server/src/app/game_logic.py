@@ -1,4 +1,6 @@
 import config
+from server.src.app.game_state.game_board import GameBoard
+from server.src.app.game_state.task_card import TaskCard
 from . import game_instance
 
 # Dictionary to hold game rooms and their states.
@@ -106,3 +108,43 @@ def delete_game(game_code):
         return
     
     print(f'Game {game_code} does not exist, cannot delete.')
+
+def parse_command(game_code, message):
+    message_parts = message.split(' ')
+    command = message_parts[0]
+    game = games[game_code]
+    # create game instance
+    cards = []
+    for i in range(1, 20):
+        card = TaskCard('task' + str(i), 'description' + str(i))
+        cards.append(card)
+    # create the game board
+    col, row = (6, 6)
+    board =[[1]*col]*row
+    game = GameBoard(board, game.players(), 0, cards)
+    # commands: move, pick, complete
+    if command == 'move':
+        # move player to a new position
+        distance = int(message_parts[1])
+        game.move_player(games[game_code].players()[0], distance)
+    elif command == 'pick':
+        # pick a task card
+        choice = str(message_parts[1])
+        for i in range(len(cards)):
+            if cards[i].getname() == choice:
+                task = cards.pop(i)
+                task.assign_task(games[game_code].players()[0])
+            else:
+                return 'Invalid task card choice'
+    elif command == 'complete':
+        # complete a task card
+        choice = str(message_parts[1])
+        for i in range(len(games[game_code].players()[0].get_tasks())):
+            if games[game_code].players()[0].get_tasks()[i].getname() == choice:
+                task = games[game_code].players()[0].get_tasks().pop(i)
+                task.complete_task(games[game_code].players()[0])
+            else:
+                return 'Invalid task card choice'
+    else:
+        return 'Invalid command'
+        

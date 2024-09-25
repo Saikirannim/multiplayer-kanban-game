@@ -72,3 +72,11 @@ def validate_session_data():
         return False
 
     return True
+
+def send_to_console(message, broadcast=False):
+    """
+    Send a message to the console.
+    :param message: The message to send.
+    :param broadcast: If True, send the message to all clients in the game.
+    """
+    emit(EMIT_TERMINAL, {'message': message}, broadcast=broadcast)
