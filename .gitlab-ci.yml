@@ -38,3 +38,5 @@ deploy_to_github:
     - git push origin main                                       # Push to GitHub's main branch
   only:
     - main
+  tags:
+    - docker
