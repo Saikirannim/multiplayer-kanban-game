@@ -30,9 +30,9 @@ deploy_to_github:
     - git config --global user.email "tandyrowa@myvuw.ac.nz"    # Your email
     - git config --global user.name "Rowan CI Bot"         # Bot or your name
     - git clone https://oauth2:${GITHUB_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git deploy-repo
-    - cd deploy-repo
-    - rm -rf *                                                   # Remove old files
-    - cp -r ../server/src/build/* .                              # Copy new build files
+    - cd deploy-repo/server/src/build                            # Navigate to the build directory in the cloned repo
+    - rm -rf *                                                   # Remove the old build files
+    - cp -r ../../../server/src/build/* .                        # Copy new build files from GitLab's build output
     - git add .
     - git commit -m "Auto-deploy from GitLab CI"
     - git push origin main                                       # Push to GitHub's main branch
