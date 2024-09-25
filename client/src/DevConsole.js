@@ -38,6 +38,14 @@ const DevConsole = () => {
     setCurrentCommand('');
   };
 
+  // Listen for 'Enter' key to send command
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      sendCommand(); // Send the command when Enter is pressed
+      event.preventDefault(); // Prevent any default behavior (like form submission)
+    }
+  };
+
   return (
     <div className="console-container">
       <div className="console-history">
@@ -53,6 +61,7 @@ const DevConsole = () => {
           placeholder="Enter command..."
           value={currentCommand}
           onChange={(e) => setCurrentCommand(e.target.value)} // Update the command state
+          onKeyDown={handleKeyDown} // Add listener for 'Enter' key
           className="console-input"
         />
         <button onClick={sendCommand} className="console-button">Send</button>
