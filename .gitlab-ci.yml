@@ -17,7 +17,7 @@ build_client:
   script:
     - cd client             # Navigate to the client directory
     - npm install           # Install dependencies
-    - npm run build:output   # Run the custom build script defined in package.json
+    - npm run build         # Run the custom build script defined in package.json
   artifacts:
     paths:
       - server/src/build/    # Store the build output from the server/src/build directory
