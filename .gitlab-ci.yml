@@ -2,6 +2,7 @@ image: node:20
 
 stages:
   - build
+  - deploy
 
 before_script:
   - npm install -g cpy-cli
