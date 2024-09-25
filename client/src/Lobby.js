@@ -10,32 +10,6 @@ const LobbyPage = () => {
   const navigate = useNavigate();  // Initialize the navigate hook
   const [gameCode, setGameCode] = useState(''); // State to store the game code
 
-  useEffect(() => {
-
-    socket.on('alert', (data) => {
-      console.log('Alert from server: ' + data.message);
-      alert(data.message);
-    });
-
-    socket.on('game_created', (data) => {
-      console.log('Received game_created event from server');
-      requestJoinGameWithCode(data.game_code);
-    });
-
-    socket.on('game_joined', (data) => {
-      console.log('Received game_joined event from server');
-      handleJoinGame(data);
-    });
-
-    return () => {
-      socket.off('alert');
-      socket.off('game_created');
-      socket.off('game_joined');
-    };
-
-
-  }, [socket, handleJoinGame, requestJoinGameWithCode]);
-
   /**
    * Sends a request to the server to create a new game.
    */
@@ -59,42 +33,67 @@ const LobbyPage = () => {
     socket.emit('join_game', { game_code: gameCode });
   };
 
-  /**
-   * Sends a request to the server to join an existing game.
-   */
-  const requestJoinGameWithCode = (code) => {
+  useEffect(() => {
 
-    if (code.trim() === '') {
-      console.log('Game code is empty');
-      return;
-    }
+    /**
+     * Sends a request to the server to join an existing game.
+     */
+    const requestJoinGameWithCode = (code) => {
 
-    console.log('Request: join_game');
-    socket.emit('join_game', { game_code: code });
-  };
+      if (code.trim() === '') {
+        console.log('Game code is empty');
+        return;
+      }
 
-  /**
-   * Handles the response from the server when a player joins or creates a game.
-   * The same process is followed for both creating and joining a game.
-   */
-  const handleJoinGame = (data) => {
-    console.log('Response: join_game');
+      console.log('Request: join_game');
+      socket.emit('join_game', { game_code: code });
+    };
 
-    var serverGameCode = data.game_code;
+    /**
+     * Handles the response from the server when a player joins or creates a game.
+     * The same process is followed for both creating and joining a game.
+     */
+    const handleJoinGame = (data) => {
+      console.log('Response: join_game');
 
-    console.log('Server Game code: ' + serverGameCode);
-    console.log('Client Game code: ' + gameCode);
+      var serverGameCode = data.game_code;
 
-    // Client game code may be empty if the player has created a game.
-    if (serverGameCode === '') {
-      console.log('Server game code is empty');
-      alert('Server game code is empty');
-      return;
-    }
+      console.log('Server Game code: ' + serverGameCode);
+      console.log('Client Game code: ' + gameCode);
 
-    navigate('/game/' + playerName + '/' + serverGameCode);
-  };
+      // Client game code may be empty if the player has created a game.
+      if (serverGameCode === '') {
+        console.log('Server game code is empty');
+        alert('Server game code is empty');
+        return;
+      }
 
+      navigate('/game/' + playerName + '/' + serverGameCode);
+    };
+
+    socket.on('alert', (data) => {
+      console.log('Alert from server: ' + data.message);
+      alert(data.message);
+    });
+
+    socket.on('game_created', (data) => {
+      console.log('Received game_created event from server');
+      requestJoinGameWithCode(data.game_code);
+    });
+
+    socket.on('game_joined', (data) => {
+      console.log('Received game_joined event from server');
+      handleJoinGame(data);
+    });
+
+    return () => {
+      socket.off('alert');
+      socket.off('game_created');
+      socket.off('game_joined');
+    };
+
+
+  }, [socket, gameCode, navigate, playerName]);
 
   return (
     <div>

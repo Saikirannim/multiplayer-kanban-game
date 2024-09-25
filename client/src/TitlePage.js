@@ -12,23 +12,6 @@ const TitlePage = () => {
     // State variable to store player name
     const [playerName, setPlayerName] = useState('');
 
-    // Manage socket events
-    useEffect(() => {
-        socket.on('alert', (data) => {
-            console.log('Alert from server: ' + data.message);
-            alert(data.message);
-        });
-
-        socket.on('player_name_set', (data) => {
-            console.log('Received confirm_player_name event from server');
-            handleSetPlayerNameResponse(data.player_name);
-        });
-
-        return () => {
-            socket.off('alert');
-            socket.off('player_name_set');
-        };
-    }, [socket, handleSetPlayerNameResponse]);
 
     /**
      * Sends a request to the server to set the player name provided it is not empty.
@@ -46,10 +29,30 @@ const TitlePage = () => {
         socket.emit('set_player_name', { 'player_name' : playerName });
     };
     
-    const handleSetPlayerNameResponse = (name) => {
-        console.log('Player name set: ' + name);
-        navigate('/lobby/' + name);
-    };
+
+    // Manage socket events
+    useEffect(() => {
+
+        const handleSetPlayerNameResponse = (name) => {
+            console.log('Player name set: ' + name);
+            navigate('/lobby/' + name);
+        };
+
+        socket.on('alert', (data) => {
+            console.log('Alert from server: ' + data.message);
+            alert(data.message);
+        });
+
+        socket.on('player_name_set', (data) => {
+            console.log('Received confirm_player_name event from server');
+            handleSetPlayerNameResponse(data.player_name);
+        });
+
+        return () => {
+            socket.off('alert');
+            socket.off('player_name_set');
+        };
+    }, [socket, navigate]);
 
 
     return (
