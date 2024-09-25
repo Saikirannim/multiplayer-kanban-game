@@ -20,3 +20,5 @@ build_client:
   artifacts:
     paths:
       - server/src/build/    # Store the build output from the server/src/build directory
+  tags:
+    - docker
