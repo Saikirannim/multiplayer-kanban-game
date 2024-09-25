@@ -1,7 +1,6 @@
 import './App.css';
 
 import React, { useState, useEffect } from 'react';
-import io from 'socket.io-client';
 import { useSocket } from './SocketContext'; // Import the useSocket hook
 import { useNavigate } from 'react-router-dom';  // Import the useNavigate hook
 
