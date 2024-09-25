@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSocket } from './SocketContext';
 import './DevConsole.css';
 
@@ -6,6 +6,14 @@ const DevConsole = () => {
   const [messageHistory, setMessageHistory] = useState([]); // History of all console messages
   const [currentCommand, setCurrentCommand] = useState(''); // Input command state
   const socket = useSocket(); // Access the WebSocket from context
+
+  // Ref to keep track of the console history div
+  const consoleEndRef = useRef(null);
+
+  // Scroll the console to the bottom
+  const scrollToBottom = () => {
+    consoleEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   // Handle incoming messages from the server
   useEffect(() => {
@@ -46,6 +54,11 @@ const DevConsole = () => {
     }
   };
 
+  // Automatically scroll to the bottom when the message history changes
+  useEffect(() => {
+    scrollToBottom();
+  }, [messageHistory]);
+
   return (
     <div className="console-container">
       <div className="console-history">
@@ -54,6 +67,8 @@ const DevConsole = () => {
             <strong>{msg.sender} </strong>{msg.message}
           </div>
         ))}
+        {/* This is a hidden div that the terminal will scroll into view to keep the console at the bottom */}
+        <div ref={consoleEndRef}></div>
       </div>
       <div className="console-input-container">
         <input
