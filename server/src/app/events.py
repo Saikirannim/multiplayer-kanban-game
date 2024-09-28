@@ -92,19 +92,25 @@ def join_game(data):
 
     emit(EMIT_GAME_JOINED, {SESSION_GAME_CODE: game_code}) # Inform the requesting client that they have joined the game.
     emit(EMIT_PLAYER_NAMES, {'player_names': player_names}, room=game_code, broadcast=True) # Broadcast an updated player list to all clients in the game.
-    emit(EMIT_CHAT_CLIENT, # Broadcast a message to all clients in the game that a new player has joined.
+    emit(EMIT_CHAT, # Broadcast a message to all clients in the game that a new player has joined.
         {'message': f'{player_name} has joined the game.', 'senderName': 'Server'}, 
         room=game_code, 
         broadcast=True,
         skip_sid=request.sid)
 
-@socketio.on(ON_CHAT_SERVER)
+@socketio.on(ON_CHAT)
 def handle_chat_message(data):
+    print('Chat message recieved.')
     message = data['message']
-    sender_name = data['senderName']
+
+    if not utilities.validate_session_data():
+        print('Session data not set, chat message cannot be broadcasted.')
+        return
+
+    player_name = session[SESSION_PLAYER_NAME]
     
     # Broadcast the message to all connected clients
-    emit(EMIT_CHAT_CLIENT, {'message': message, 'senderName': sender_name}, broadcast=True)
+    emit(EMIT_CHAT, {'message': message, 'senderName': player_name}, broadcast=True)
 
 @socketio.on(ON_DISCONNECT)
 def handle_disconnect():
@@ -154,7 +160,7 @@ def handle_disconnect():
     emit(EMIT_PLAYER_NAMES, {'player_names': player_names}, room=game_code, broadcast=True)
 
     # Broadcast a chat message to all clients in the game that a player has left.
-    emit(EMIT_CHAT_CLIENT, {'message': f'{player_name} has left the game.', 'senderName': 'Server'}, room=game_code, broadcast=True)
+    emit(EMIT_CHAT, {'message': f'{player_name} has left the game.', 'senderName': 'Server'}, room=game_code, broadcast=True)
 
 @socketio.on(ON_TERMINAL)
 def handle_terminal_message(data):
