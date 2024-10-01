@@ -20,7 +20,26 @@ class GameBoard:
         return self.task_cards
     
     def move_player(self, player, steps):
-        pass
+        for i in range(steps):
+            # check if the player is at a corner
+            if player.get_position() == (0, 0):
+                player.set_position((0, 1))
+            elif player.get_position() == (0, 5):
+                player.set_position((1, 5))
+            elif player.get_position() == (5, 5):
+                player.set_position((5, 4))
+            elif player.get_position() == (5, 0):
+                player.set_position((4, 0))
+            # check if the player is at a side
+            elif player.get_position()[0] == 0:
+                player.set_position((0, player.get_position()[1] - 1))
+            elif player.get_position()[0] == 5:
+                player.set_position((5, player.get_position()[1] + 1))
+            elif player.get_position()[1] == 0:
+                player.set_position((player.get_position()[0] + 1, 0))
+            elif player.get_position()[1] == 5:
+                player.set_position((player.get_position()[0] - 1, 5))
+            
 
     def render_board(self):
         pass

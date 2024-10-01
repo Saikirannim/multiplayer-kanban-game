@@ -22,6 +22,9 @@ class Player:
     def get_tasks(self):
         return self.tasks
     
+    def set_position(self, position):
+        self.position = position
+    
     def pick_task(self, task):
         # Check if there are tasks left to pick
         self.tasks.append(task)
