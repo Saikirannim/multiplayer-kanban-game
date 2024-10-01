@@ -1,0 +1,43 @@
+image: node:20 
+
+stages:
+  - build
+  - deploy
+
+before_script:
+  - npm install -g cpy-cli
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - client/node_modules/
+
+build_client:
+  stage: build
+  script:
+    - cd client             # Navigate to the client directory
+    - npm install           # Install dependencies
+    - npm run build         # Run the normal build
+  artifacts:
+    paths:
+      - client/build/    # Store the build output from the server/src/build directory
+  tags:
+    - docker
+
+deploy_to_github:
+  stage: deploy
+  script:
+    - git config --global user.email "tandyrowa@myvuw.ac.nz"
+    - git config --global user.name "Rowan CI Bot"         
+    - git clone https://oauth2:${GITHUB_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git deploy-repo
+    - cd deploy-repo
+    - mkdir -p server/src/build                                  # Ensure the directory exists
+    - rm -rf server/src/build/*                                  # Remove old build files
+    - cp -r ${CI_PROJECT_DIR}/client/build/* server/src/build/   # Copy new build files from GitLab's build output
+    - git add .
+    - git commit -m "Auto-deploy from GitLab CI"
+    - git push origin main                                       # Push to GitHub's main branch
+  only:
+    - main
+  tags:
+    - docker

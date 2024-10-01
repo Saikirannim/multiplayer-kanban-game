@@ -1,3 +1,5 @@
+from server.src.app.game_state.game_board import GameBoard
+from server.src.app.game_state.task_card import TaskCard
 from .constants import MAX_PLAYERS
 
 class GameInstance:
@@ -35,4 +37,3 @@ class GameInstance:
             self.player_names.remove(player_name)
             return True
         return False
-        
