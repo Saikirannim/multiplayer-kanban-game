@@ -20,3 +20,15 @@ class Scoreboard:
         # If the task card is not in the todo or doing list, raise an error
         else:
             raise ValueError("Task not found in scoreboard")
+        
+    def get_todo(self):
+        return self.todo
+    
+    def get_doing(self):
+        return self.doing
+    
+    def get_done(self):
+        return self.done
+    
+    def is_complete(self):
+        return len(self.done) == 20

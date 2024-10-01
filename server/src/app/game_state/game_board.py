@@ -1,5 +1,6 @@
 # imports
 from server.src.app.game_state import turn_indicator
+from server.src.app.game_state import scoreboard
 
 class GameBoard:
     def __init__(self, players, curr_turn, task_cards):
@@ -11,6 +12,7 @@ class GameBoard:
         self.curr_turn = curr_turn
         self.task_cards = task_cards
         self.turn_indicator = turn_indicator.TurnIndicator(players[curr_turn])
+        self.scoreboard = scoreboard.Scoreboard(task_cards, [], [])
 
     def get_board_grid(self):
         return self.board_grid
@@ -60,3 +62,10 @@ class GameBoard:
         if self.curr_turn == 0:
             self.round += 1
 
+    def check_win(self):
+        # check if the game has been won
+        return self.scoreboard.is_complete()
+    
+    def check_loss(self):
+        # check if the game has been lost
+        return self.round == 12
