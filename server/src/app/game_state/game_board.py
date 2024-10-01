@@ -2,7 +2,9 @@
 
 class GameBoard:
     def __init__(self, board_grid, players, curr_turn, task_cards):
-        self.board_grid = board_grid
+        self.rows = (6, 6)
+        self.cols = (6, 6)
+        self.board_grid = [[0 for i in range(self.cols)] for j in range(self.rows)]
         self.players = players
         self.curr_turn = curr_turn
         self.task_cards = task_cards
