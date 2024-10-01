@@ -4,6 +4,7 @@ class TaskCard:
     def __init__(self, name, card_description, type):
         self.name = name
         self.card_description = card_description
+        self.type = type
 
     def getname(self):
         return self.name
