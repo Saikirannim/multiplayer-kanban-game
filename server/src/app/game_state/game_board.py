@@ -2,7 +2,7 @@
 from server.src.app.game_state import turn_indicator
 
 class GameBoard:
-    def __init__(self, board_grid, players, curr_turn, task_cards):
+    def __init__(self, players, curr_turn, task_cards):
         self.round = 1
         self.rows = 6
         self.cols = 6
