@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSocket } from './SocketContext';
 
@@ -6,9 +6,38 @@ import PlayerList from './PlayerList';
 import DevConsole from './DevConsole'; 
 import ChatPanel from './ChatPanel';
 
+import PixiApp from './components/pixi/PixiApp';
+import Bunny from './components/pixi/sprites/Bunny';
+import Circle from './components/pixi/graphics/Circle';
+
 const GamePage = () => {
   const { playerName, gameCode } = useParams(); // Access the route parameters
   const socket = useSocket();
+
+  const pixiContainer = useRef(null);
+  const pixiAppRef = useRef(null);
+
+  useEffect(() => {
+    // Initialize PixiApp
+    const pixiApp = new PixiApp({
+      width: window.innerWidth,
+      height: window.innerHeight,
+      backgroundColor: 0x1099bb,
+    });
+
+    // Append Pixi canvas to the container
+    if (pixiContainer.current) {
+      pixiContainer.current.appendChild(pixiApp.app.view);
+    }
+
+    // Store PixiApp instance
+    pixiAppRef.current = pixiApp;
+
+    // Cleanup on unmount
+    return () => {
+      pixiApp.destroy();
+    };
+  }, []);
 
   useEffect(() => {
 
@@ -46,6 +75,20 @@ const GamePage = () => {
       <div>
         <DevConsole />
       </div>
+      {/* Pixi.js Canvas Container */}
+      <div
+        ref={pixiContainer}
+        style={{ width: '100%', height: '100%', overflow: 'hidden' }}
+      />
+
+        {/* Render Pixi Components */}
+        {pixiAppRef.current && (
+          <>
+            <Bunny app={pixiAppRef.current.app} x={150} y={150} />
+            <Circle app={pixiAppRef.current.app} x={450} y={450} radius={60} color={0x00ff00} />
+          </>
+        )}
+
     </div>
   );
 };
