@@ -7,5 +7,6 @@ class TurnIndicator:
     def get_current_player(self):
         return self.current_player
     
-    def update_turn(self):
-        pass
+    def update_turn(self, player):
+        self.current_player = player
+        

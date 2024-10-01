@@ -1,13 +1,16 @@
 # imports
+from server.src.app.game_state import turn_indicator
 
 class GameBoard:
     def __init__(self, board_grid, players, curr_turn, task_cards):
+        self.round = 1
         self.rows = 6
         self.cols = 6
         self.board_grid = [[0 for i in range(self.cols)] for j in range(self.rows)]
         self.players = players
         self.curr_turn = curr_turn
         self.task_cards = task_cards
+        self.turn_indicator = turn_indicator.TurnIndicator(players[curr_turn])
 
     def get_board_grid(self):
         return self.board_grid
@@ -20,6 +23,9 @@ class GameBoard:
     
     def get_task_cards(self):
         return self.task_cards
+    
+    def get_round(self):
+        return self.round
     
     def move_player(self, player, steps):
         for i in range(steps):
@@ -47,5 +53,10 @@ class GameBoard:
         pass
 
     def end_turn(self):
-        pass
+        # end the current players turn and move to the next player
+        self.curr_turn = (self.curr_turn + 1) % len(self.players)
+        self.turn_indicator.update_turn(self.players[self.curr_turn])
+        # check if all the players have had a turn and move to next round
+        if self.curr_turn == 0:
+            self.round += 1
 
