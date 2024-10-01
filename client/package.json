@@ -17,6 +17,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "build:output": "npm run build && cpy ./build/static/** ../server/src/build/static --parents && cpy ./build/*.html ../server/src/build",
+    "build:out": "npm run build && rm -rf ../server/src/build && mkdir -p ../server/src/build && cp -R ./build/* ../server/src/build/",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -39,6 +40,7 @@
     ]
   },
   "devDependencies": {
+    "cpy-cli": "^5.0.0",
     "cross-env": "^7.0.3",
     "husky": "^9.1.6",
     "lint-staged": "^15.2.10"
