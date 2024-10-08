@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSocket } from './SocketContext'; 
 import { useNavigate } from 'react-router-dom';  
 import * as PIXI from 'pixi.js';
@@ -7,7 +7,7 @@ const TitlePage = () => {
     const socket = useSocket(); 
     const navigate = useNavigate();  
     const [playerName, setPlayerName] = useState('');
-    const [pixiContainer, setPixiContainer] = useState(null); // State to hold the Pixi container
+    const pixiContainerRef = useRef(null);
 
     const handleSetPlayerName = () => {
         if (playerName.trim() === '') {
@@ -55,13 +55,17 @@ const TitlePage = () => {
                 });
 
                 // Safely check if the canvas is available
-                if (pixiContainer && app.canvas) {
-                    pixiContainer.appendChild(app.canvas); // Append app.canvas instead of app.view
+                if (pixiContainerRef && app.canvas) {
+                    pixiContainerRef.current.appendChild(app.canvas); // Append app.canvas instead of app.view
                 } else {
+                    if (!pixiContainerRef.current) console.error('Pixi container is not set.');
+                    if (!pixiContainerRef) console.error('Pixi container is not set.');
+                    if (!app.canvas) console.error('Canvas is not available.');
                     console.error('Canvas is not available or Pixi container is not set.');
                 }
-
-                const playerSprite = PIXI.Sprite.from('https://pixijs.io/examples/examples/assets/bunny.png');
+                const texture = await PIXI.Assets.load('https://pixijs.io/examples/examples/assets/bunny.png');
+                const playerSprite =  new PIXI.Sprite(texture);
+                
                 playerSprite.anchor.set(0.5);
                 playerSprite.x = app.screen.width / 2;
                 playerSprite.y = app.screen.height / 2;
@@ -80,7 +84,7 @@ const TitlePage = () => {
         };
 
         initPixi(); // Initialize the Pixi app
-    }, [pixiContainer]); // Dependency on pixiContainer
+    }, [pixiContainerRef]); // Dependency on pixiContainer
 
     return (
         <div>
@@ -94,7 +98,7 @@ const TitlePage = () => {
                 />
                 <button onClick={handleSetPlayerName}>Continue</button>
             </div>
-            <div ref={setPixiContainer}></div> {/* Use a callback ref */}
+            <div ref={pixiContainerRef}></div> {/* Use a callback ref */}
         </div>
     );
 };
