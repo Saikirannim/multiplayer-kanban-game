@@ -1,13 +1,19 @@
 # imports
 from server.src.app.game_state import turn_indicator
 from server.src.app.game_state import scoreboard
+from server.src.app.game_state import square
 
 class GameBoard:
     def __init__(self, players, curr_turn, task_cards):
         self.round = 1
-        self.rows = 6
-        self.cols = 6
-        self.board_grid = [[0 for i in range(self.cols)] for j in range(self.rows)]
+        self.board_grid = [
+            square(False, False, [0, 0]), square(False, False, [1, 0]), square(True, False, [2, 0]), square(False,  False, [3, 0]), square(False, False, [4, 0]), square(False,  False, [5, 0]),
+            square(False, False, [0, 1]), square(False, True, [1, 1]), square(False, True, [2, 1]), square(False, True, [3, 1]), square(False, True, [4, 1]), square(False, False, [5, 1]),
+            square(False, False, [0, 2]), square(False, False, [1, 2]), square(False, False, [2, 2]), square(False, False, [3, 2]), square(False, False, [4, 2]), square(True, False, [5, 2]),
+            square(True, False, [0, 3]), square(False, False, [1, 3]), square(False, False, [2, 3]), square(False, False, [3, 3]), square(False, False, [4, 3]), square(False, False, [5, 3]),
+            square(False, False, [0, 4]), square(False, True, [1, 4]), square(False, True, [2, 4]), square(False, True, [3, 4]), square(False, True, [4, 4]), square(False, False, [5, 4]),
+            square(False, False, [0, 5]), square(False, False, [1, 5]), square(False, False, [2, 5]), square(True, False, [3, 5]), square(False, False, [4, 5]), square(False, False, [5, 5]) 
+        ]
         self.players = players
         self.curr_turn = curr_turn
         self.task_cards = task_cards
