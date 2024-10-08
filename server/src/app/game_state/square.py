@@ -1,12 +1,12 @@
 # imports
 
 class Square:
-    def __init__(self, type, position):
-        self.type = type
+    def __init__(self, chance, position):
+        self.chance = chance
         self.position = position
 
-    def get_type(self):
-        return self.type
+    def isChance(self) -> bool:
+        return self.chance
     
     def get_position(self):
         return self.position
