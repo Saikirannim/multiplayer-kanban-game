@@ -1,38 +1,23 @@
-import './App.css';
-
 import React, { useState, useEffect } from 'react';
-import { useSocket } from './SocketContext'; // Import the useSocket hook
-import { useNavigate } from 'react-router-dom';  // Import the useNavigate hook
-
+import { useSocket } from './SocketContext'; 
+import { useNavigate } from 'react-router-dom';  
+import * as PIXI from 'pixi.js';
 
 const TitlePage = () => {
-    const socket = useSocket(); // Use the useSocket hook to get the socket instance
-    const navigate = useNavigate();  // Initialize the navigate hook
-
-    // State variable to store player name
+    const socket = useSocket(); 
+    const navigate = useNavigate();  
     const [playerName, setPlayerName] = useState('');
+    const [pixiContainer, setPixiContainer] = useState(null); // State to hold the Pixi container
 
-
-    /**
-     * Sends a request to the server to set the player name provided it is not empty.
-     * Further validation will be done on the server.
-     * 
-     * @returns {void}
-     */
     const handleSetPlayerName = () => {
         if (playerName.trim() === '') {
             alert('Please enter a name');
             return;
         }
-
-        // Emit player name to server
-        socket.emit('set_player_name', { 'player_name' : playerName });
+        socket.emit('set_player_name', { 'player_name': playerName });
     };
-    
 
-    // Manage socket events
     useEffect(() => {
-
         const handleSetPlayerNameResponse = (name) => {
             console.log('Player name set: ' + name);
             navigate('/lobby/' + name);
@@ -54,19 +39,66 @@ const TitlePage = () => {
         };
     }, [socket, navigate]);
 
+    // Initialize Pixi.js when the component mounts
+    useEffect(() => {
+        const initPixi = async () => {
+            // Create a new Pixi Application
+            const app = new PIXI.Application();
+
+            try {
+                // Ensure the application is initialized with options
+                await app.init({
+                    width: 1000,
+                    height: 1000,
+                    background: '#1099bb',
+                    resizeTo: window
+                });
+
+                // Safely check if the canvas is available
+                if (pixiContainer && app.canvas) {
+                    pixiContainer.appendChild(app.canvas); // Append app.canvas instead of app.view
+                } else {
+                    console.error('Canvas is not available or Pixi container is not set.');
+                }
+
+                const playerSprite = PIXI.Sprite.from('https://pixijs.io/examples/examples/assets/bunny.png');
+                playerSprite.anchor.set(0.5);
+                playerSprite.x = app.screen.width / 2;
+                playerSprite.y = app.screen.height / 2;
+                app.stage.addChild(playerSprite);
+
+                app.ticker.add(() => {
+                    playerSprite.rotation += 0.01;
+                });
+
+                return () => {
+                    app.destroy(true); // Clean up Pixi.js on component unmount
+                };
+            } catch (error) {
+                console.error('Error initializing Pixi application:', error);
+            }
+        };
+
+        initPixi(); // Initialize the Pixi app
+    }, [pixiContainer]); // Dependency on pixiContainer
 
     return (
         <div>
             <h1>Welcome to PMBOKalypse</h1>
-            <input
-                type="text"
-                placeholder="Enter your name"
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)} // Updates the playerName state on input change
-            />
-            <button onClick={handleSetPlayerName}>Continue</button>
+            <div>
+                <input
+                    type="text"
+                    placeholder="Enter your name"
+                    value={playerName}
+                    onChange={(e) => setPlayerName(e.target.value)}
+                />
+                <button onClick={handleSetPlayerName}>Continue</button>
+            </div>
+            <div ref={setPixiContainer}></div> {/* Use a callback ref */}
         </div>
     );
 };
 
 export default TitlePage;
+
+
