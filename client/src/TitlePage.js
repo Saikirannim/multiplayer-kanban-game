@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSocket } from './SocketContext'; 
 import { useNavigate } from 'react-router-dom';  
 import * as PIXI from 'pixi.js';
-import { Button, ButtonContainer, Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
+import { ButtonContainer, Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
 
 const TitlePage = () => {
     const socket = useSocket(); 
