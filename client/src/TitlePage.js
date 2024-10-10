@@ -66,7 +66,7 @@ const TitlePage = () => {
             });
 
             input.onChange.connect((value) => {
-                setPlayerName(value);
+                //setPlayerName(value);
                 playerNameRef.current = value;
                 console.log('Player name set to:', value);
                 console.log('Player name set to:', playerNameRef);
@@ -95,6 +95,7 @@ const TitlePage = () => {
                     alert('Please enter a name');
                 } else {
                     socket.emit('set_player_name', { 'player_name': playerNameRef.current });
+                    setPlayerName(playerNameRef.current);
                     navigate('/lobby/' + playerNameRef.current);
                 }
             });
@@ -127,7 +128,7 @@ const TitlePage = () => {
         };
 
         initPixi(); 
-    }, []);
+    }, [playerName, socket, navigate, setPlayerName]);
 
     // Log playerName when it changes
    
