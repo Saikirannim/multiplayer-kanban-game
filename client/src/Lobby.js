@@ -42,18 +42,34 @@ const LobbyPage = () => {
       navigate(`/game/${playerName}/${data.game_code}`);
     };
 
-    socket.on('game_created', (data) => requestJoinGameWithCode(data.game_code));
-    socket.on('game_joined', handleJoinGame);
+    socket.on('alert', (data) => {
+      console.log('Alert from server: ' + data.message);
+      alert(data.message);
+    });
+    socket.on('game_created', (data) => {
+      console.log('Received game_created event from server');
+      requestJoinGameWithCode(data.game_code)
+    });
+    socket.on('game_joined', (data) => {
+      console.log('Received game_joined event from server');
+      handleJoinGame(data);
+    });
 
     return () => {
       socket.off('game_created');
       socket.off('game_joined');
+      socket.off('alert');
     };
   }, [socket, navigate, playerName]);
 
   // Initialize Pixi.js and render UI
   useEffect(() => {
     const initPixi = async () => {
+      if (pixiContainerRef.current.children.length > 0) {
+        console.log("Pixi app already initialized, skipping re-initialization.");
+        return;
+      }
+
       const app = new PIXI.Application();
       await app.init({
         width: 800,
