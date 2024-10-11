@@ -83,8 +83,8 @@ const TitlePage = () => {
 
             // Button from @pixi/ui
             const buttonView = new PIXI.Graphics();
-            buttonView.setStrokeStyle(2, 0xffffff);
-            buttonView.roundRect(0, 0, 120, 40, 10);
+            buttonView.setStrokeStyle(4, 0xffffff);
+            buttonView.roundRect(0, 0, 150, 50, 10);
             buttonView.fill(0xff0000);
 
 
@@ -110,8 +110,9 @@ const TitlePage = () => {
             });
 
             buttonText.anchor.set(0.5);
-            buttonText.x = buttonText.width / 2;
-            buttonText.y = buttonText.height / 2;
+            buttonText.position.set(75, 25);
+            //buttonText.x = buttonText.width / 2;
+            //buttonText.y = buttonText.height / 2;
 
             buttonView.addChild(buttonText);
             button.addChild(buttonView);
