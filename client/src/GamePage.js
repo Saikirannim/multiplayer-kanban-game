@@ -103,6 +103,73 @@ const GamePage = () => {
         gameCodeText.position.set(10, 10);
         app.stage.addChild(gameCodeText);
 
+        const titleText = new PIXI.Text({
+          text: `Role Selection`,
+          style: { fontSize: 36, fill: '#ffffff' }
+        });
+        console.log("Created titleText");
+        titleText.anchor.set(0.5);
+        titleText.position.set(400, 20);
+        app.stage.addChild(titleText);
+
+        const readyButton = new PIXI.Graphics();
+        readyButton.rect(0, 0, 150, 50); // Size of the button
+        readyButton.fill(0x00ff00); // Green color for the button
+        readyButton.x = 20; // Bottom left corner positioning
+        readyButton.y = app.screen.height - 70;
+
+        // Add interactive text to the button
+        //const readyText = new PIXI.Text("Ready Up", { fontSize: 18, fill: '#ffffff' });
+        const readyText = new PIXI.Text({
+          text: 'Ready Up',
+          style: { fontSize: 18, fill: '#ffffff' }
+        });
+        readyText.anchor.set(0.5);
+        readyText.x = readyButton.width / 2;
+        readyText.y = readyButton.height / 2;
+        readyButton.addChild(readyText);
+
+        // Make the button interactive
+        readyButton.interactive = true;
+        readyButton.buttonMode = true;
+
+        // Ready button click event
+        readyButton.on('pointerdown', () => {
+          console.log("Ready Up button clicked!");
+          socket.emit('player_ready', { playerName }); // Emit a ready event to the server
+        });
+
+        app.stage.addChild(readyButton); // Add the button to the Pixi stage
+
+        const startButton = new PIXI.Graphics();
+        startButton.rect(0, 0, 150, 50); // Size of the button
+        startButton.fill(0x00ff00); // Green color for the button
+        startButton.x = 630; // Bottom left corner positioning
+        startButton.y = app.screen.height - 70;
+
+        // Add interactive text to the button
+        //const readyText = new PIXI.Text("Ready Up", { fontSize: 18, fill: '#ffffff' });
+        const startText = new PIXI.Text({
+          text: 'Start Game',
+          style: { fontSize: 18, fill: '#ffffff' }
+        });
+        startText.anchor.set(0.5);
+        startText.x = startButton.width / 2;
+        startText.y = startButton.height / 2;
+        startButton.addChild(startText);
+
+        // Make the button interactive
+        startButton.interactive = true;
+        startButton.buttonMode = true;
+
+        // Ready button click event
+        startButton.on('pointerdown', () => {
+          console.log("Ready Up button clicked!");
+          socket.emit('player_ready', { playerName }); // Emit a ready event to the server
+        });
+
+        app.stage.addChild(startButton); // Add the button to the Pixi stage
+
         const playerText = new PIXI.Text({
           text: 'Loading players...',
           style: { fontSize: 20, fill: '#ffffff' }
@@ -147,7 +214,7 @@ const GamePage = () => {
 
       // Position the RadioGroup in the center of the screen
       roleRadioGroup.x = 50;
-      roleRadioGroup.y = 500;
+      roleRadioGroup.y = 450;
 
       app.stage.addChild(roleRadioGroup); // Add the radio group to the stage
 
@@ -172,6 +239,16 @@ const GamePage = () => {
           Tester: testerImage,
           Deployer: deployerImage,
         };
+
+        // Function to load the initial image (Planner)
+        const loadInitialImage = async () => {
+          const texture = await PIXI.Assets.load(plannerImage);
+          roleImage.texture = texture;
+          console.log("Initial Planner image loaded");
+        };
+
+        // Load the initial "Planner" image
+        loadInitialImage();
 
         
         // Use PIXI.Assets for loading textures in Pixi.js 8.x
@@ -212,7 +289,7 @@ const GamePage = () => {
         };
       //};
       //initPixi();
-    }, [gameCode]);
+    }, [gameCode, playerName, socket]);
 
   // New useEffect to update the player list when players change
   useEffect(() => {
