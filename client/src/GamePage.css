@@ -1,52 +1,60 @@
-/* Chat container styles */
+.game-page {
+  display: flex;
+  height: 600px; /* Match PixiJS height */
+}
+
+.pixi-container {
+  width: 800px;  /* Fixed width for PixiJS */
+  height: 600px; /* Fixed height for PixiJS */
+  background-color: #1099bb;
+  position: relative;
+  top: 0;
+}
+
 .chat-container {
-    margin-top: 20px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    width: 400px;
-    height: 300px;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  /* Chat messages area */
-  .chat-messages {
-    flex: 1;
-    padding: 10px;
-    overflow-y: scroll;
-    background-color: #f9f9f9;
-  }
-  
-  /* Individual chat message */
-  .chat-message {
-    margin-bottom: 5px;
-  }
-  
-  /* Chat input container */
-  .chat-input-container {
-    display: flex;
-    padding: 10px;
-    border-top: 1px solid #ccc;
-  }
-  
-  /* Chat input field */
-  .chat-input {
-    flex: 1;
-    padding: 5px;
-    font-size: 14px;
-  }
-  
-  /* Chat send button */
-  .chat-button {
-    margin-left: 10px;
-    padding: 5px 10px;
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    cursor: pointer;
-  }
-  
-  .chat-button:hover {
-    background-color: #0056b3;
-  }
-  
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 300px;  /* Fixed width for chat */
+  height: 600px; /* Match the height of PixiJS */
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  top: 0;
+  /*border-left: 1px solid #ccc;*/
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 10px;
+  overflow-y: scroll;
+  background-color: #f9f9f9;
+  font-size: 1rem;
+}
+
+.chat-input-container {
+  display: flex;
+  padding: 10px;
+  border-top: 1px solid #ccc;
+  justify-content: space-between;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 5px;
+  font-size: 1rem;
+  width: 70%;
+}
+
+.chat-button {
+  margin-left: 10px;
+  padding: 5px 10px;
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.chat-button:hover {
+  background-color: #0056b3;
+}

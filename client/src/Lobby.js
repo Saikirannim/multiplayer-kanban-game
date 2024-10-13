@@ -1,117 +1,164 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSocket } from './SocketContext';
-import { useNavigate } from 'react-router-dom';  // Import the useNavigate hook
+import { useNavigate } from 'react-router-dom';
+import * as PIXI from 'pixi.js';
+import { ButtonContainer, Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
 
 const LobbyPage = () => {
-  
-  const { playerName } = useParams(); // Get playerName from the URL
+  const { playerName } = useParams();
   const socket = useSocket();
-  const navigate = useNavigate();  // Initialize the navigate hook
-  const [gameCode, setGameCode] = useState(''); // State to store the game code
+  const navigate = useNavigate();  
+  const [gameCode, setGameCode] = useState('');
+  const pixiContainerRef = useRef(null);
+  const gameCodeRef = useRef('');  // Create a ref to store playerName
 
-  /**
-   * Sends a request to the server to create a new game.
-   */
-  const requestCreateGame = () => {
+  // Request to create a new game
+  const requestCreateGame = useCallback(() => {
     console.log('Request: create_game');
     socket.emit('create_game');
-  };
+  }, [socket]);
 
-  /**
-   * Sends a request to the server to join an existing game.
-   */
-  const requestJoinGame = () => {
-
-    if (gameCode.trim() === '') {
+  // Request to join an existing game
+  const requestJoinGame = useCallback(() => {
+    if (gameCodeRef.current.trim() === '') {
       console.log('Game code is empty');
       alert('Please enter a game code');
       return;
     }
-
     console.log('Request: join_game');
-    socket.emit('join_game', { game_code: gameCode });
-  };
+    socket.emit('join_game', { game_code: gameCodeRef.current });
+  }, [socket]);
 
+  // Initialize socket handlers
   useEffect(() => {
-
-    /**
-     * Sends a request to the server to join an existing game.
-     */
     const requestJoinGameWithCode = (code) => {
-
-      if (code.trim() === '') {
-        console.log('Game code is empty');
-        return;
-      }
-
-      console.log('Request: join_game');
+      if (code.trim() === '') return;
       socket.emit('join_game', { game_code: code });
     };
 
-    /**
-     * Handles the response from the server when a player joins or creates a game.
-     * The same process is followed for both creating and joining a game.
-     */
     const handleJoinGame = (data) => {
-      console.log('Response: join_game');
-
-      var serverGameCode = data.game_code;
-
-      console.log('Server Game code: ' + serverGameCode);
-      console.log('Client Game code: ' + gameCode);
-
-      // Client game code may be empty if the player has created a game.
-      if (serverGameCode === '') {
-        console.log('Server game code is empty');
-        alert('Server game code is empty');
-        return;
-      }
-
-      navigate('/game/' + playerName + '/' + serverGameCode);
+      if (data.game_code === '') return alert('Server game code is empty');
+      navigate(`/game/${playerName}/${data.game_code}`);
     };
 
     socket.on('alert', (data) => {
       console.log('Alert from server: ' + data.message);
       alert(data.message);
     });
-
     socket.on('game_created', (data) => {
       console.log('Received game_created event from server');
-      requestJoinGameWithCode(data.game_code);
+      requestJoinGameWithCode(data.game_code)
     });
-
     socket.on('game_joined', (data) => {
       console.log('Received game_joined event from server');
       handleJoinGame(data);
     });
 
     return () => {
-      socket.off('alert');
       socket.off('game_created');
       socket.off('game_joined');
+      socket.off('alert');
     };
+  }, [socket, navigate, playerName]);
 
+  // Initialize Pixi.js and render UI
+  useEffect(() => {
+    const initPixi = async () => {
+      if (pixiContainerRef.current.children.length > 0) {
+        console.log("Pixi app already initialized, skipping re-initialization.");
+        return;
+      }
 
-  }, [socket, gameCode, navigate, playerName]);
+      const app = new PIXI.Application();
+      await app.init({
+        width: 800,
+        height: 600,
+        background: '#1099bb',
+      });
+      pixiContainerRef.current.appendChild(app.canvas);
 
-  return (
-    <div>
-      <h1>Welcome to the Lobby, {playerName}</h1>
-      <button onClick={requestCreateGame}>Create Game</button>
+      const titleText = new PIXI.Text({
+        text: `Welcome to the Lobby, ${playerName}`,
+        style: { fontSize: 48, fill: '#ffffff' }
+      });
+      titleText.anchor.set(0.5);
+      titleText.position.set(400, 100);
+      app.stage.addChild(titleText);
 
-      <textarea
-        id="gameCode"
-        placeholder="Enter game code"
-        value={gameCode}
-        onChange={(e) => setGameCode(e.target.value)} // Update game code state on input change
-      ></textarea>
+      const input = new Input({
+        bg: new PIXI.Graphics()
+            .fill(0x000000) // Border color
+            .roundRect(0, 0, 250, 50, 10) // Outer rounded rect with border
+            .fill(0x000000) // Border color
+            .fill(0xffffff) // Background color
+            .roundRect(2, 2, 246, 46, 8) // Inner rounded rect for input field,
+            .fill(0xffffff), // Background color
+        textStyle: {
+            fill: 0x000000,
+            fontSize: 24,
+            fontWeight: 'bold',
+        },
+        placeholder: 'Enter Game Code',
+        value: gameCode,
+        padding: [10, 10, 10, 10],  // Padding for the input text
+      });
+      input.onChange.connect((value) => {
+        gameCodeRef.current = value;
+        //setGameCode(gameCodeRef.current);
+        console.log('Game Code set to:', value);
+        console.log('Game Code set to:', gameCodeRef);
+      });
+      input.position.set(275, 300);
+      app.stage.addChild(input);
 
-      <button onClick={requestJoinGame}>Join Game</button>
+      const createGameButton = new ButtonContainer();
+      createGameButton.enabled = true;
+      createGameButton.onPress.connect(requestCreateGame);
+      const createGameGraphics = new PIXI.Graphics();
+      createGameGraphics.setStrokeStyle(2, 0xffffff);
+      createGameGraphics.roundRect(0, 0, 150, 50, 10);
+      createGameGraphics.fill(0x00ff00);
+      const createGameText = new PIXI.Text({ 
+        text: 'Create Game',
+        style: { fill: '#fff', fontSize: 24 }
+      });
+      createGameText.anchor.set(0.5);
+      createGameText.position.set(75, 25);
+      createGameGraphics.addChild(createGameText);
+      createGameButton.addChild(createGameGraphics);
+      createGameButton.position.set(325, 400);
+      app.stage.addChild(createGameButton);
 
-      {/* Add more content for the lobby page here */}
-    </div>
-  );
+      const joinGameButton = new ButtonContainer();
+      joinGameButton.enabled = true;
+      //joinGameButton.onPress.connect(requestJoinGame);
+      joinGameButton.onPress.connect(() => {
+        setGameCode(gameCodeRef.current);
+        requestJoinGame();
+    });
+      const joinGameGraphics = new PIXI.Graphics();
+      joinGameGraphics.setStrokeStyle(2, 0xffffff);
+      joinGameGraphics.roundRect(0, 0, 150, 50, 10);
+      joinGameGraphics.fill(0xff0000);
+      //const joinGameText = new PIXI.Text('Join Game', { fill: '#fff', fontSize: 24 });
+      const joinGameText = new PIXI.Text({ 
+        text: 'Join Game',
+        style: { fill: '#fff', fontSize: 24 }
+      });
+      joinGameText.anchor.set(0.5);
+      joinGameText.position.set(75, 25);
+      joinGameGraphics.addChild(joinGameText);
+      joinGameButton.addChild(joinGameGraphics);
+      joinGameButton.position.set(325, 500);
+      app.stage.addChild(joinGameButton);
+
+      return () => app.destroy(true);
+    };
+    initPixi();
+  }, [playerName, gameCode, requestCreateGame, requestJoinGame]);
+
+  return <div ref={pixiContainerRef}></div>;
 };
 
 export default LobbyPage;

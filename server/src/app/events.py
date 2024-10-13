@@ -176,3 +176,34 @@ def handle_terminal_message(data):
     utilities.send_to_console(response) # for testing purposes
 
     game_logic.parse_command(game_code, command)
+
+@socketio.on(ON_SET_PLAYER_ROLE)
+def set_player_role(data):
+    """
+    Set the player role for the session. Game not started yet so no update to the game state.
+    :param data: Data from the client containing the player role. Expects the dictionary key 'role'.
+    :return:
+    """
+    role = data['role']
+
+    if not role:
+        utilities.alert_client('Player role not sent!')
+        return
+
+    session[SESSION_PLAYER_ROLE] = role
+
+    print(f'Player role set to {role}')
+    emit(EMIT_PLAYER_ROLE_SET, {'role': role})
+
+@socketio.on(ON_GET_PLAYER_ROLE)
+def request_player_role():
+
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set!')
+        return
+    
+    role = session[SESSION_PLAYER_ROLE]
+
+    emit(EMIT_PLAYER_ROLE, {'role': role})
+    
+    

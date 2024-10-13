@@ -73,6 +73,14 @@ def validate_session_data():
 
     return True
 
+def session_has_role():
+    """
+    Check if the player's role is set in the session data.
+    :return: True if the player's role is set, False otherwise.
+    """
+    return session.get(SESSION_PLAYER_ROLE) is not None
+
+
 def send_to_console(message, broadcast=False):
     """
     Send a message to the console.
