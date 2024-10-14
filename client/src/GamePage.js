@@ -17,12 +17,14 @@ const GamePage = () => {
   const pixiContainerRef = useRef(null); // Ref for the Pixi.js canvas
   const textRef = useRef(null);
   const appRef = useRef(null);
+  const readyButtonRef = useRef(null); // Ref for the Ready button
 
   // State to manage the chat messages and the current message being typed
   const [chatMessages, setChatMessages] = useState([]);
   const [currentMessage, setCurrentMessage] = useState('');
   const [players, setPlayerNames] = useState([]);
   const [isReady, setIsReady] = useState(false);
+  const [isAppInitialized, setIsAppInitialized] = useState(false);
 
   useEffect(() => {
     socket.on('alert', (data) => {
@@ -123,36 +125,36 @@ const GamePage = () => {
         titleText.position.set(400, 20);
         app.stage.addChild(titleText);
 
-        const readyButton = new PIXI.Graphics();
-        readyButton.rect(0, 0, 150, 50); // Size of the button
-        readyButton.fill(isReady ? 0x00ff00 : 0xff0000); // Green color for the button
-        readyButton.x = 20; // Bottom left corner positioning
-        readyButton.y = app.screen.height - 70;
+        //const readyButton = new PIXI.Graphics();
+        //readyButton.rect(0, 0, 150, 50); // Size of the button
+        //readyButton.fill(isReady ? 0x00ff00 : 0xff0000); // Green color for the button
+        //readyButton.x = 20; // Bottom left corner positioning
+        //readyButton.y = app.screen.height - 70;
 
         // Add interactive text to the button
         //const readyText = new PIXI.Text("Ready Up", { fontSize: 18, fill: '#ffffff' });
-        const readyText = new PIXI.Text({
-          text: isReady ? 'Cancel Ready' : 'Ready Up', //toggle text
-          style: { fontSize: 18, fill: '#ffffff' }
-        });
-        readyText.anchor.set(0.5);
-        readyText.x = readyButton.width / 2;
-        readyText.y = readyButton.height / 2;
-        readyButton.addChild(readyText);
+        //const readyText = new PIXI.Text({
+         // text: isReady ? 'Cancel Ready' : 'Ready Up', //toggle text
+          //style: { fontSize: 18, fill: '#ffffff' }
+        //});
+        //readyText.anchor.set(0.5);
+        //readyText.x = readyButton.width / 2;
+        //readyText.y = readyButton.height / 2;
+        //readyButton.addChild(readyText);
 
         // Make the button interactive
-        readyButton.interactive = true;
-        readyButton.buttonMode = true;
+        //readyButton.interactive = true;
+        //readyButton.buttonMode = true;
 
         // Ready button click event
-        readyButton.on('pointerdown', () => {
-          const newReadyState = !isReady;
-          console.log("Ready Up button clicked!");
-          socket.emit('player_ready_status', {ready: newReadyState}); // Emit a ready event to the server
-          console.log(`${playerName} readiness updated to: ${newReadyState}`);
-        });
+        //readyButton.on('pointerdown', () => {
+          //const newReadyState = !isReady;
+          //console.log("Ready Up button clicked!");
+          //socket.emit('player_ready_status', {ready: newReadyState}); // Emit a ready event to the server
+          //console.log(`${playerName} readiness updated to: ${newReadyState}`);
+        //});
 
-        app.stage.addChild(readyButton); // Add the button to the Pixi stage
+        //app.stage.addChild(readyButton); // Add the button to the Pixi stage
 
         const startButton = new PIXI.Graphics();
         startButton.rect(0, 0, 150, 50); // Size of the button
@@ -178,7 +180,7 @@ const GamePage = () => {
         // Ready button click event
         startButton.on('pointerdown', () => {
           console.log("Ready Up button clicked!");
-          socket.emit('player_ready', { playerName }); // Emit a ready event to the server
+          //socket.emit('player_ready', { playerName }); // Emit a ready event to the server
         });
 
         app.stage.addChild(startButton); // Add the button to the Pixi stage
@@ -291,7 +293,7 @@ const GamePage = () => {
 
         });
     
-        
+        setIsAppInitialized(true);
         }).catch((error) => {
           console.error("Error initializing Pixi.js application:", error);
         });
@@ -302,7 +304,7 @@ const GamePage = () => {
         };
       //};
       //initPixi();
-    }, [isReady, gameCode, playerName, socket]);
+    }, [gameCode]);
 
   // New useEffect to update the player list when players change
   useEffect(() => {
@@ -316,6 +318,69 @@ const GamePage = () => {
       console.error("playerTextRef.current is null");
     }
   }, [players]);
+
+  // Render and update the Ready button based on the Pixi app initialization
+  useEffect(() => {
+    if (!isAppInitialized || !appRef.current) {
+      console.log("Pixi.js app is not yet initialized.");
+      return; // Do nothing if the Pixi app isn't initialized yet
+    }
+
+    const app = appRef.current;
+
+    if (!readyButtonRef.current) {
+      // Create the Ready button
+      const readyButton = new PIXI.Graphics();
+      readyButton.rect(0, 0, 150, 50);
+      readyButton.fill(0x00ff00); // Green if ready, red if not
+      readyButton.x = 20;
+      readyButton.y = app.screen.height - 70;
+
+      const readyText = new PIXI.Text({
+        text:'Ready Up', //toggle text
+        style: { fontSize: 18, fill: '#ffffff' }
+      });
+      readyText.anchor.set(0.5);
+      readyText.x = readyButton.width / 2;
+      readyText.y = readyButton.height / 2;
+      readyButton.addChild(readyText);
+
+      readyButton.interactive = true;
+      readyButton.buttonMode = true;
+
+      readyButton.on('pointerdown', () => {
+        //const newReadyState = !isReady;
+        //console.log("Ready Up button clicked!");
+        //setIsReady(newReadyState); // Update the ready state
+        //console.log(`Sent to server: ${newReadyState}`);
+        //console.log(isReady);
+        //socket.emit('player_ready_status', { ready: newReadyState });
+        //console.log(`${playerName} readiness updated to: ${newReadyState}`);
+        setIsReady((prevIsReady) => {
+          const newReadyState = !prevIsReady;
+          console.log("Ready Up button clicked!");
+          
+          console.log(`Sent to server: ${newReadyState}`);
+          socket.emit('player_ready_status', { ready: newReadyState });
+          console.log(`${playerName} readiness updated to: ${newReadyState}`);
+          readyButton.clear();
+          readyButton.fill(newReadyState ? 0xff0000 : 0x00ff00); // Green if ready, red if not
+          readyText.text = newReadyState ? 'Cancel Ready' : 'Ready Up'; //toggle text
+          return newReadyState; // Return the new state
+        });
+      });
+
+      app.stage.addChild(readyButton);
+      readyButtonRef.current = readyButton;
+    } else {
+      // Update the button color and text if the ready state changes
+      readyButtonRef.current.clear();
+      readyButtonRef.current.rect(0, 0, 150, 50);
+      readyButtonRef.current.fill(isReady ? 0xff0000 : 0x00ff00);
+      const readyText = readyButtonRef.current.children[0];
+      readyText.text = isReady ? 'Cancel Ready' : 'Ready Up';
+    }
+  }, [isAppInitialized, isReady, playerName, socket]);
 
   return (
     <div className="game-page">
