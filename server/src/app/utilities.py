@@ -59,7 +59,7 @@ def generate_game_code():
 
 def validate_session_data():
     """
-    Validate the session data.
+    Validate the session data. A player name and game_code are required for most operations.
     Check if the player's name and game code are set.
     :return: True if the session data is valid, False otherwise.
     """
@@ -88,3 +88,16 @@ def send_to_console(message, broadcast=False):
     :param broadcast: If True, send the message to all clients in the game.
     """
     emit(EMIT_TERMINAL, {'message': message}, broadcast=broadcast)
+
+
+def data_has_field(data: dict, fields: list) -> bool:
+    """
+    Check if the data dictionary has the required fields.
+    :param data: The data dictionary to check.
+    :param fields: The fields to check for.
+    :return: True if the data dictionary has the required fields, False otherwise.
+    """
+    for field in fields:
+        if field not in data:
+            return False
+    return True
