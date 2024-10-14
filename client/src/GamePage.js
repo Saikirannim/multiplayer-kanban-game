@@ -84,11 +84,7 @@ const GamePage = () => {
 
   // Initialize Pixi.js
     useEffect(() => {
-      //const initPixi = async () => {
-        //if (!players.length) {
-        // console.log('Waiting for players to load...');
-        // return;  // Skip rendering if players array is empty
-      // }
+      
         console.log("Initializing Pixi.js...");
         const app = new PIXI.Application();
         app.init({
@@ -124,37 +120,6 @@ const GamePage = () => {
         titleText.anchor.set(0.5);
         titleText.position.set(400, 20);
         app.stage.addChild(titleText);
-
-        //const readyButton = new PIXI.Graphics();
-        //readyButton.rect(0, 0, 150, 50); // Size of the button
-        //readyButton.fill(isReady ? 0x00ff00 : 0xff0000); // Green color for the button
-        //readyButton.x = 20; // Bottom left corner positioning
-        //readyButton.y = app.screen.height - 70;
-
-        // Add interactive text to the button
-        //const readyText = new PIXI.Text("Ready Up", { fontSize: 18, fill: '#ffffff' });
-        //const readyText = new PIXI.Text({
-         // text: isReady ? 'Cancel Ready' : 'Ready Up', //toggle text
-          //style: { fontSize: 18, fill: '#ffffff' }
-        //});
-        //readyText.anchor.set(0.5);
-        //readyText.x = readyButton.width / 2;
-        //readyText.y = readyButton.height / 2;
-        //readyButton.addChild(readyText);
-
-        // Make the button interactive
-        //readyButton.interactive = true;
-        //readyButton.buttonMode = true;
-
-        // Ready button click event
-        //readyButton.on('pointerdown', () => {
-          //const newReadyState = !isReady;
-          //console.log("Ready Up button clicked!");
-          //socket.emit('player_ready_status', {ready: newReadyState}); // Emit a ready event to the server
-          //console.log(`${playerName} readiness updated to: ${newReadyState}`);
-        //});
-
-        //app.stage.addChild(readyButton); // Add the button to the Pixi stage
 
         const startButton = new PIXI.Graphics();
         startButton.rect(0, 0, 150, 50); // Size of the button
@@ -195,7 +160,7 @@ const GamePage = () => {
         playerText.y = 300;
         app.stage.addChild(playerText);
 
-        textRef.current = playerText;
+        //textRef.current = playerText;
 
         // Define the roles for the checkboxes
       const roles = ['Planner', 'Developer', 'Tester', 'Deployer'];
@@ -292,7 +257,7 @@ const GamePage = () => {
           }
 
         });
-    
+        textRef.current = playerText;
         setIsAppInitialized(true);
         }).catch((error) => {
           console.error("Error initializing Pixi.js application:", error);
@@ -302,8 +267,7 @@ const GamePage = () => {
           app.destroy(true, { children: true });
           console.log("Pixi.js application destroyed");
         };
-      //};
-      //initPixi();
+      
     }, [gameCode]);
 
   // New useEffect to update the player list when players change
@@ -349,13 +313,6 @@ const GamePage = () => {
       readyButton.buttonMode = true;
 
       readyButton.on('pointerdown', () => {
-        //const newReadyState = !isReady;
-        //console.log("Ready Up button clicked!");
-        //setIsReady(newReadyState); // Update the ready state
-        //console.log(`Sent to server: ${newReadyState}`);
-        //console.log(isReady);
-        //socket.emit('player_ready_status', { ready: newReadyState });
-        //console.log(`${playerName} readiness updated to: ${newReadyState}`);
         setIsReady((prevIsReady) => {
           const newReadyState = !prevIsReady;
           console.log("Ready Up button clicked!");
