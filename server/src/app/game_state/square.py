@@ -1,15 +1,18 @@
 # imports
 
 class Square:
-    def __init__(self, type, position):
-        self.type = type
-        self.position = position
+    def __init__(self, isChance):
+        self.isChance = isChance
+        self.rooms = []
 
-    def get_type(self):
-        return self.type
+    def getIsChance(self) -> bool:
+        return self.isChance
     
-    def get_position(self):
-        return self.position
+    def getIsRoom(self) -> list:
+        return self.rooms
+    
+    def setAddRoom(self, room):
+        self.rooms.append(room)
     
     # If its a chance square, get a chance card
     def get_card(self):
