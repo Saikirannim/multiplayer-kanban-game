@@ -27,6 +27,7 @@ build_client:
 deploy_to_github:
   stage: deploy
   script:
+    - apt-get update && apt-get install -y rsync
     # Configure Git
     - git config --global user.email "tandyrowa@myvuw.ac.nz"
     - git config --global user.name "Rowan CI Bot"         
