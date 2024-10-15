@@ -39,7 +39,8 @@ deploy_to_github:
     ### Step 1: Commit and Push Code Changes from GitLab to GitHub ###
     
     # Synchronize code files from GitLab to GitHub repository
-    - rsync -av --exclude='server/src/build/' ${CI_PROJECT_DIR}/ ./ 
+    - rsync -av --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/ ./ 
+    #- rsync -av --exclude='server/src/build/' ${CI_PROJECT_DIR}/ ./ 
     
     # Stage all changes
     - git add .
