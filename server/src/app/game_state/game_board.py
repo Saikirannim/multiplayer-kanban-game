@@ -38,19 +38,19 @@ class GameBoard:
         else:
             print('Game lost')
 
-    def get_board_grid(self):
+    def get_board_grid(self) -> list:	
         return self.board_grid
     
-    def get_players(self):
+    def get_players(self) -> list:
         return self.players
     
-    def get_curr_turn(self):
+    def get_curr_turn(self) -> int:
         return self.curr_turn
     
-    def get_task_cards(self):
+    def get_task_cards(self) -> list:
         return self.task_cards
     
-    def get_round(self):
+    def get_round(self) -> int:
         return self.round
     
     def move_player(self, player, index):
@@ -80,11 +80,11 @@ class GameBoard:
         # reset the player check for move action
         self.moves = 0
 
-    def check_win(self):
+    def check_win(self) -> bool:
         # check if the game has been won
         return self.scoreboard.is_complete()
     
-    def check_loss(self):
+    def check_loss(self) -> bool:
         # check if the game has been lost
         return self.round == 12
     

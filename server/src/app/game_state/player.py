@@ -10,16 +10,16 @@ class Player:
         self.position = position
         self.tasks = tasks
 
-    def get_name(self):
+    def get_name(self) -> str:
         return self.name
     
-    def get_role(self):
+    def get_role(self) -> str:
         return self.role
     
-    def get_position(self):
+    def get_position(self) -> int:
         return self.position
     
-    def get_tasks(self):
+    def get_tasks(self) -> list:
         return self.tasks
     
     def set_position(self, position):
@@ -29,7 +29,7 @@ class Player:
         # Check if there are tasks left to pick
         self.tasks.append(task)
         scoreboard.update_progress(task)
-        
+
 
     def complete_task(self, task):
         # Check if the task is in the player's task list

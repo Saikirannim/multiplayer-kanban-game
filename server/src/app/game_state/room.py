@@ -6,13 +6,13 @@ class Room:
         self.tasks_completed = tasks_completed
         self.players = players
 
-    def get_type(self):
+    def get_type(self) -> str:
         return self.type
 
-    def get_tasks_completed(self):
+    def get_tasks_completed(self) -> list:
         return self.tasks_completed
     
-    def get_players(self):
+    def get_players(self) -> list:
         return self.players
     
     def add_player(self, player):
@@ -29,7 +29,7 @@ class Room:
         else:
             raise ValueError("Task cannot be accepted")
 
-    def room_completed(self):
+    def room_completed(self) -> bool:
         #check the ammount of tasks completed based on type
         if self.type == "1":
             return len(self.tasks_completed) == 5

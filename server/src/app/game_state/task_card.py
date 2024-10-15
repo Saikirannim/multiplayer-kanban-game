@@ -6,13 +6,13 @@ class TaskCard:
         self.card_description = card_description
         self.type = type
 
-    def getname(self):
+    def getname(self) -> str:
         return self.name
     
-    def get_description(self):
+    def get_description(self) -> str:
         return self.card_description
     
-    def get_type(self):
+    def get_type(self) -> str:
         return self.type
     
     def assign_task(self, player):

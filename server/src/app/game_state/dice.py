@@ -17,7 +17,7 @@ class Dice:
         self.dice[0] = rnd.randint(1, 6)
         self.dice[1] = rnd.randint(1, 6)
     
-    def get(self):
+    def get(self) -> list:
         """Getter method for dice
 
         Returns:
