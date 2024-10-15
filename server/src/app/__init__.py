@@ -28,5 +28,6 @@ def create_app(debug=False):
     socketio.init_app(app, ping_interval=10, ping_timeout=5)
 
     from . import events
+    from . import game_events
 
     return app
