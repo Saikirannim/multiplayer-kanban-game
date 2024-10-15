@@ -104,3 +104,6 @@ class GameBoard:
     def complete_task(self, task):
         self.get_curr_player().complete_task(task)
 
+    def get_scoreboard(self) -> scoreboard.Scoreboard:
+        return self.scoreboard
+

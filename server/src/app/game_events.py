@@ -39,3 +39,7 @@ def end_turn():
 @socketio.on(ON_USE_ABILITY)
 def use_ability(data):
     pass
+
+@socketio.on(ON_GET_SCOREBOARD)
+def get_scoreboard():
+    emit(EMIT_SCOREBOARD, GameBoard.get_scoreboard())

@@ -26,6 +26,7 @@ EMIT_TASK_CARD_PICKED = 'task_card_picked'                  # Notify all clients
 EMIT_ROLLED_DICE = 'rolled_dice'                            # Notify all clients that the dice has been rolled.
 EMIT_PLAYER_MOVED = 'player_moved'                          # Notify all clients that a player has moved.
 EMIT_PLAYER_TURN = 'player_turn'                            # Notify all clients that it is a player's turn.
+EMIT_SCOREBOARD = 'scoreboard'                              # Send the client the current scoreboard.
 
 
 # Socket IO on event names.
@@ -50,4 +51,5 @@ ON_COMPLETE_TASK = 'complete_task'                          # Client requests to
 ON_END_TURN = 'end_turn'                                    # Client requests to end their turn.
 ON_ROLL_DICE = 'roll_dice'                                  # Client requests to roll the dice.
 ON_USE_ABILITY = 'use_ability'                              # Client requests to use their ability.
+ON_GET_SCOREBOARD = 'get_scoreboard'                        # Client requests the current scoreboard.
 
