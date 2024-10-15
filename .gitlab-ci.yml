@@ -1,33 +1,9 @@
-image: node:20 
-
-stages:
-  - build
-  - deploy
-
-before_script:
-  - npm install -g cpy-cli
-
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - client/node_modules/
-
-build_client:
-  stage: build
-  script:
-    - cd client             # Navigate to the client directory
-    - npm install           # Install dependencies
-    - npm run build         # Run the normal build
-  artifacts:
-    paths:
-      - client/build/       # Store the build output from the client/build directory
-  tags:
-    - docker
-
 deploy_to_github:
   stage: deploy
   script:
+    # Install rsync
     - apt-get update && apt-get install -y rsync
+
     # Configure Git
     - git config --global user.email "tandyrowa@myvuw.ac.nz"
     - git config --global user.name "Rowan CI Bot"         
@@ -38,9 +14,8 @@ deploy_to_github:
 
     ### Step 1: Commit and Push Code Changes from GitLab to GitHub ###
     
-    # Synchronize code files from GitLab to GitHub repository
-    - rsync -av --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/ ./ 
-    #- rsync -av --exclude='server/src/build/' ${CI_PROJECT_DIR}/ ./ 
+    # Synchronize code files from GitLab to GitHub repository, excluding server/src/build/ and client/node_modules/
+    - rsync -av --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/ ./ || true
     
     # Stage all changes
     - git add .
