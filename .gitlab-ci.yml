@@ -1,3 +1,29 @@
+image: node:20 
+
+stages:
+  - build
+  - deploy
+
+before_script:
+  - npm install -g cpy-cli
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - client/node_modules/
+
+build_client:
+  stage: build
+  script:
+    - cd client             # Navigate to the client directory
+    - npm install           # Install dependencies
+    - npm run build         # Run the normal build
+  artifacts:
+    paths:
+      - client/build/       # Store the build output from the client/build directory
+  tags:
+    - docker
+
 deploy_to_github:
   stage: deploy
   script:
