@@ -109,6 +109,18 @@ def delete_game(game_code):
     
     print(f'Game {game_code} does not exist, cannot delete.')
 
+def player_in_game(player_name, game_code) -> bool:
+    """
+    Check if a game exists and a player is in it.
+    :param player_name: The player name to check.
+    :param game_code: The game code to check.
+    :return: True if the player is in the game, False otherwise.
+    """
+    if not game_exists(game_code):
+        return False
+    
+    return games[game_code].has_player(player_name)
+
 def parse_command(game_code, message):
     message_parts = message.split(' ')
     command = message_parts[0]

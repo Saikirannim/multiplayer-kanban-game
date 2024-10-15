@@ -1,4 +1,4 @@
-from . import socketio, utilities, game_logic
+from . import socketio, utilities, game_logic, game_instance
 from .constants import *
 from flask import request, session, url_for
 from flask_socketio import join_room, emit
@@ -184,14 +184,29 @@ def set_player_role(data):
     :param data: Data from the client containing the player role. Expects the dictionary key 'role'.
     :return:
     """
-    role = data['role']
-
-    if not role:
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set!')
+        return
+    
+    if not utilities.data_has_field(data, ['role']):
         utilities.alert_client('Player role not sent!')
         return
+    
+    player_name = session[SESSION_PLAYER_NAME]
+    game_code = session[SESSION_GAME_CODE]
+    role = data['role']
 
+    if not game_logic.player_in_game(player_name, game_code):
+        utilities.alert_client('Player not in game!')
+        return
+    
+    game = game_logic.get_game(game_code)
+    result = game.assign_role(player_name, role)
+
+    if not result:
+        utilities.alert_client('Failed to set player role!')
+    
     session[SESSION_PLAYER_ROLE] = role
-
     print(f'Player role set to {role}')
     emit(EMIT_PLAYER_ROLE_SET, {'role': role})
 
@@ -205,5 +220,43 @@ def request_player_role():
     role = session[SESSION_PLAYER_ROLE]
 
     emit(EMIT_PLAYER_ROLE, {'role': role})
+
+
+@socketio.on(ON_SET_PLAYER_READY)
+def set_player_ready_status(data):
+    """
+    Set a player's ready status on request from the client.
+    The player must be part of the game to set the ready.
+    The update is broadcasted to all clients in the game.
+    :param data: Data from the client containing the ready status. Expects the dictionary key 'ready'.
+
+    """
+
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set!')
+        return
+    
+    if not utilities.data_has_field(data, ['ready']):
+        utilities.alert_client('Ready status not sent!')
+        return
+    
+    ready = data['ready']
+    game_code = session[SESSION_GAME_CODE]
+    player_name = session[SESSION_PLAYER_NAME]
+
+    if not game_logic.player_in_game(player_name, game_code):
+        utilities.alert_client('Player not in game!')
+        return
+    
+    game = game_logic.get_game(game_code)
+
+    result = game.set_player_ready(player_name, ready)
+
+    if not result:
+        utilities.alert_client('Failed to set player ready status!')
+        return
+    
+    emit(EMIT_PLAYER_READY_CHANGED, {'ready': ready, 'player_name': player_name}, room=game_code, broadcast=True)
+
     
     
