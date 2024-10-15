@@ -1,19 +1,15 @@
 # imports
 
 class TaskCard:
-    def __init__(self, name, card_description, type):
+    def __init__(self, name, card_description):
         self.name = name
         self.card_description = card_description
-        self.type = type
 
-    def getname(self) -> str:
+    def getname(self):
         return self.name
     
-    def get_description(self) -> str:
+    def get_description(self):
         return self.card_description
-    
-    def get_type(self) -> str:
-        return self.type
     
     def assign_task(self, player):
         player.pick_task(self)

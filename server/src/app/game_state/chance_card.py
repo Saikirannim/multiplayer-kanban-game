@@ -7,16 +7,16 @@ class ChanceCard:
         self.card_description = card_description
         self.card_impact = card_impact
 
-    def getname(self) -> str:
+    def getname(self):
         return self.name
     
-    def get_effect(self) -> str:
+    def get_effect(self):
         return self.card_effect
     
-    def get_description(self) -> str:
+    def get_description(self):
         return self.card_description
     
-    def get_action(self) -> str:
+    def get_action(self):
         return self.card_impact
     
     def apply_card(self, player):

@@ -6,13 +6,13 @@ class Role:
         self.skill = skill
         self.description = description
 
-    def get_name(self) -> str:
+    def get_name(self):
         return self.name
     
-    def get_skill(self) -> str:
+    def get_skill(self):
         return self.skill
 
-    def get_description(self) -> str:
+    def get_description(self):
         return self.description
 
     def use_skill(self, player):
