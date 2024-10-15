@@ -1,5 +1,5 @@
 from . import socketio, utilities, game_logic, game_instance
-from game_state.game_board import GameBoard
+from .game_state.game_board import GameBoard
 from .constants import *
 from flask import request, session, url_for
 from flask_socketio import join_room, emit
