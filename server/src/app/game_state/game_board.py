@@ -91,6 +91,16 @@ class GameBoard:
         # check if the game has been lost
         return self.round == 12
     
-    def roll_dice(self):
+    def roll_dice(self) -> int:
         self.dice.roll()
         return self.dice.get()
+    
+    def get_curr_player(self) -> player.Player:
+        return self.players[self.curr_turn]
+    
+    def pick_task(self):
+        self.get_curr_player().pick_task(self.task_cards.pop())
+
+    def complete_task(self, task):
+        self.get_curr_player().complete_task(task)
+
