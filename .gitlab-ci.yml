@@ -42,7 +42,7 @@ deploy_to_github:
     
     # Synchronize code files from GitLab to GitHub repository, excluding server/src/build/ and client/node_modules/
     #- rsync -av --exclude='.git/' --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/ ./ || true
-    - rsync -av --exclude='.git/' --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/. ./ || true
+    - rsync -av --exclude='.git/' --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/deploy-repo. ./ || true
 
     
     # Stage all changes
