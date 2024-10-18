@@ -78,7 +78,7 @@ const GamePage = () => {
       socket.off('player_ready');
       socket.off('player_role_set');
     };
-  }, [socket, playerName]);
+  }, [socket, playerName, gameCode, navigate]);
 
   // Initialize Pixi.js
     useEffect(() => {

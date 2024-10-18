@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react'; //useState
 import { useParams } from 'react-router-dom';
-import { useSocket } from './SocketContext';
+//import { useSocket } from './SocketContext';
 import ChatPanel from './ChatPanel';
 import * as PIXI from 'pixi.js';
 
 const Game = () => {
-    const { playerName, gameCode } = useParams(); // Access the route parameters
-    const socket = useSocket();
+    const { playerName } = useParams(); // Access the route parameters //gameCode
+    //const socket = useSocket();
     const pixiContainerRef = useRef(null); // Ref for the Pixi.js canvas
     const appRef = useRef(null);
 
