@@ -258,5 +258,21 @@ def set_player_ready_status(data):
     
     emit(EMIT_PLAYER_READY_CHANGED, {'ready': ready, 'player_name': player_name}, room=game_code, broadcast=True)
 
+@socketio.on(ON_ALL_PLAYERS_READY)   
+def request_all_player_ready():
+
+    game_code = session[SESSION_GAME_CODE]
+    player_name = session[SESSION_PLAYER_NAME]
+
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set!')
+        return
+
+    if not game_logic.player_in_game(player_name, game_code):
+        utilities.alert_client('Player not in game!')
+        return
     
+    game = game_logic.get_game(game_code)
+    result = game.all_players_ready()
     
+    emit(EMIT_ALL_PLAYERS_READY, {'ready': result}, room=game_code, broadcast=True)
