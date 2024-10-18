@@ -4,6 +4,7 @@ import { useSocket } from './SocketContext';
 //import PlayerList from './PlayerList';
 //import DevConsole from './DevConsole'; // Import the Console component
 import ChatPanel from './ChatPanel';
+import { useNavigate } from 'react-router-dom';
 import * as PIXI from 'pixi.js';
 import './GamePage.css'; // Import the CSS file
 import { RadioGroup, CheckBox } from '@pixi/ui'; 
@@ -15,6 +16,7 @@ import deployerImage from './assets/deployer.png';
 const GamePage = () => {
   const { playerName, gameCode } = useParams(); // Access the route parameters
   const socket = useSocket();
+  const navigate = useNavigate();
   const pixiContainerRef = useRef(null); // Ref for the Pixi.js canvas
   const textRef = useRef(null);
   const appRef = useRef(null);
@@ -56,6 +58,7 @@ const GamePage = () => {
       //setStartGame(data);
       if (data.ready){
         console.log("Navigate to actual game page");
+        navigate(`/game/${playerName}/${gameCode}/game`);
       }else{
         console.log("All players need to be ready")
       }
