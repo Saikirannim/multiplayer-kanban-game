@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react'; //useState
 import { useParams } from 'react-router-dom';
 //import { useSocket } from './SocketContext';
 import ChatPanel from './ChatPanel';
+import './Game.css'; // Import the CSS file
 import * as PIXI from 'pixi.js';
 
 const Game = () => {
