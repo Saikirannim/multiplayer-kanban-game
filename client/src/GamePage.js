@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSocket } from './SocketContext';
-//import PlayerList from './PlayerList';
-//import DevConsole from './DevConsole'; // Import the Console component
 import ChatPanel from './ChatPanel';
 import { useNavigate } from 'react-router-dom';
 import * as PIXI from 'pixi.js';
@@ -12,6 +10,7 @@ import plannerImage from './assets/planner.png';
 import developerImage from './assets/developer.png';
 import testerImage from './assets/tester.png';
 import deployerImage from './assets/deployer.png';
+import background from './assets/BACK copy.png';
 
 const GamePage = () => {
   const { playerName, gameCode } = useParams(); // Access the route parameters
@@ -25,6 +24,7 @@ const GamePage = () => {
   const [players, setPlayerNames] = useState([]);
   const [isReady, setIsReady] = useState(false);
   const [isAppInitialized, setIsAppInitialized] = useState(false);
+  const [assetsLoaded, setAssetsLoaded] = useState(false); // State for tracking assets load status
   //const [startGame, setStartGame] = useState(false);
 
   useEffect(() => {
@@ -80,10 +80,31 @@ const GamePage = () => {
     };
   }, [socket, playerName, gameCode, navigate]);
 
+  // First useEffect: Preload assets
+  useEffect(() => {
+    console.log("Preloading assets...");
+
+    PIXI.Assets.load([background, plannerImage, developerImage, testerImage, deployerImage])
+      .then(() => {
+        console.log("Assets preloaded successfully");
+        setAssetsLoaded(true); // Set the state to indicate that assets are loaded
+      })
+      .catch((error) => {
+        console.error("Error preloading assets:", error);
+      });
+  }, []); // Empty dependency array to preload assets only once
+
   // Initialize Pixi.js
     useEffect(() => {
       
-        console.log("Initializing Pixi.js...");
+
+      if (!assetsLoaded) {
+        console.log("Assets are not loaded yet. Waiting for them to load.");
+        return; // If assets are not loaded, don't initialize Pixi.js
+      }
+  
+      console.log("Initializing Pixi.js after assets are loaded...");
+        //console.log("Initializing Pixi.js...");
         const app = new PIXI.Application();
         app.init({
           width: 800,
@@ -101,9 +122,18 @@ const GamePage = () => {
           console.error("pixiContainerRef.current is null");
         }
 
+            // Add the preloaded background image FIRST
+        const backgroundTexture = PIXI.Assets.get(background); // Use the preloaded texture
+        const backgroundSprite = new PIXI.Sprite(backgroundTexture);
+
+        backgroundSprite.width = app.screen.width;
+        backgroundSprite.height = app.screen.height;
+        app.stage.addChildAt(backgroundSprite, 0); // Ensure background is added at index 0 (bottom layer)
+        console.log("Background added first.");
+
         const gameCodeText = new PIXI.Text({
           text: `Game Code: ${gameCode}`,
-          style: { fontSize: 20, fill: '#ffffff' }
+          style: { fontSize: 25, fill: '#ffffff', fontFamily: 'Pixeboy' }
         });
         console.log("Created gameCodeText:", gameCodeText);
         gameCodeText.anchor.set(0, 0);
@@ -112,7 +142,7 @@ const GamePage = () => {
 
         const titleText = new PIXI.Text({
           text: `Role Selection`,
-          style: { fontSize: 36, fill: '#ffffff' }
+          style: { fontSize: 48, fill: '#ffffff', fontFamily: 'Pixeboy' }
         });
         console.log("Created titleText");
         titleText.anchor.set(0.5);
@@ -129,7 +159,7 @@ const GamePage = () => {
         //const readyText = new PIXI.Text("Ready Up", { fontSize: 18, fill: '#ffffff' });
         const startText = new PIXI.Text({
           text: 'Start Game',
-          style: { fontSize: 18, fill: '#ffffff' }
+          style: { fontSize: 25, fill: '#ffffff',fontFamily: 'Pixeboy' }
         });
         startText.anchor.set(0.5);
         startText.x = startButton.width / 2;
@@ -143,7 +173,8 @@ const GamePage = () => {
         // Ready button click event
         startButton.on('pointerdown', () => {
           console.log("Start button clicked!");
-          socket.emit('all_players_ready'); // Emit all players ready to the server
+          //socket.emit('all_players_ready'); // Emit all players ready to the server
+          navigate(`/game/${playerName}/${gameCode}/game`);
           
         });
 
@@ -151,7 +182,7 @@ const GamePage = () => {
 
         const playerText = new PIXI.Text({
           text: 'Loading players...',
-          style: { fontSize: 20, fill: '#ffffff' }
+          style: { fontSize: 20, fill: '#ffffff', fontFamily: 'Pixeboy'  }
         });
         console.log("Created playerText:", playerText);
         playerText.anchor.set(0, 0);
@@ -172,14 +203,26 @@ const GamePage = () => {
             unchecked: new PIXI.Graphics().rect(0, 0, 20, 20).fill(0xD9EAD3),  // Use a solid color for unchecked state
             checked: new PIXI.Graphics().rect(0, 0, 20, 20).fill(0xFFFF00),      // Use a solid color for checked state
           },
-          text:  `   ${role}   `,                   // Text for each checkbox
-          textStyle: { fill: 0x000000, fontSize: 18 },
-          textOffset: { x: 100, y: 0 },    // Space between the checkbox and text
+          text:  `     ${role}       `,                   // Text for each checkbox
+          //textStyle: { fill: 0xffffff, fontSize: 18, fontFamily: 'Pixeboy'},
+          //textOffset: { x: 100, y: 0 },    // Space between the checkbox and text
           value: role,
           width: 250,                    // The value associated with this checkbox
         });
 
         console.log(`Created checkbox for ${role}`);
+
+        checkbox.children.forEach((child) => {
+          if (child instanceof PIXI.Text) {
+            child.style.fill = 0xffffff;
+            child.style.fontSize = 25;
+            child.style.fontFamily = 'Pixeboy';
+            //child.position.set(50, 0);
+            console.log(`Text style updated for ${role}`);
+          }
+        });
+
+        console.log('Text style applied to checkbox:', checkbox.text.style);
 
         return checkbox;
         });
@@ -269,7 +312,7 @@ const GamePage = () => {
           console.log("Pixi.js application destroyed");
         };
       
-    }, [gameCode, socket]);
+    }, [gameCode, socket, assetsLoaded, playerName, navigate]);
 
   // New useEffect to update the player list when players change
   useEffect(() => {
@@ -303,7 +346,7 @@ const GamePage = () => {
 
       const readyText = new PIXI.Text({
         text:'Ready Up', //toggle text
-        style: { fontSize: 18, fill: '#ffffff' }
+        style: { fontSize: 25, fill: '#ffffff', fontFamily: 'Pixeboy'  }
       });
       readyText.anchor.set(0.5);
       readyText.x = readyButton.width / 2;

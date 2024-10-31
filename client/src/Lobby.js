@@ -4,6 +4,7 @@ import { useSocket } from './SocketContext';
 import { useNavigate } from 'react-router-dom';
 import * as PIXI from 'pixi.js';
 import { ButtonContainer, Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
+import background from './assets/BACK copy.png';
 
 const LobbyPage = () => {
   const { playerName } = useParams();
@@ -78,9 +79,18 @@ const LobbyPage = () => {
       });
       pixiContainerRef.current.appendChild(app.canvas);
 
+       // Load the background first and add it to the stage
+       const backgroundTexture = await PIXI.Assets.load(background);
+       const backgroundSprite = new PIXI.Sprite(backgroundTexture);
+
+       // Set background to fill the screen
+       backgroundSprite.width = app.screen.width;
+       backgroundSprite.height = app.screen.height;
+       app.stage.addChild(backgroundSprite); // Add the background first
+
       const titleText = new PIXI.Text({
         text: `Welcome to the Lobby, ${playerName}`,
-        style: { fontSize: 48, fill: '#ffffff' }
+        style: { fontSize: 48, fill: '#ffffff', fontFamily: 'Pixeboy'}
       });
       titleText.anchor.set(0.5);
       titleText.position.set(400, 100);
@@ -121,7 +131,7 @@ const LobbyPage = () => {
       createGameGraphics.fill(0x00ff00);
       const createGameText = new PIXI.Text({ 
         text: 'Create Game',
-        style: { fill: '#fff', fontSize: 24 }
+        style: { fill: '#fff', fontSize: 24, fontFamily: 'Pixeboy' }
       });
       createGameText.anchor.set(0.5);
       createGameText.position.set(75, 25);
@@ -144,7 +154,7 @@ const LobbyPage = () => {
       //const joinGameText = new PIXI.Text('Join Game', { fill: '#fff', fontSize: 24 });
       const joinGameText = new PIXI.Text({ 
         text: 'Join Game',
-        style: { fill: '#fff', fontSize: 24 }
+        style: { fill: '#fff', fontSize: 24, fontFamily: 'Pixeboy' }
       });
       joinGameText.anchor.set(0.5);
       joinGameText.position.set(75, 25);
