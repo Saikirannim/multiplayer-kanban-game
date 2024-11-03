@@ -385,7 +385,7 @@ const GamePage = () => {
 
   return (
     <div className="game-page">
-      <div ref={pixiContainerRef} className="pixi-container"></div>
+      <div ref={pixiContainerRef} className="pixi-container-page"></div>
 
       {/* Chat panel */}
       <ChatPanel playerName={playerName} />

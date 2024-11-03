@@ -3,18 +3,18 @@ import { useParams } from 'react-router-dom';
 import ChatPanel from './ChatPanel';
 import './Game.css';
 import * as PIXI from 'pixi.js';
-//import boardImage from './assets/board.png';
-import carpet from './assets/blue.png';
+import carpet from './assets/carpet.mp4';
 import background from './assets/BACK copy.png';
-import room1 from './assets/room1.png';
-import room2 from './assets/room2.png';
-import room3 from './assets/room3.png';
-import room4 from './assets/room4.png';
-import vertical from './assets/vertical.png';
+import room1 from './assets/planningroom.png';
+import room2 from './assets/developmentroom.png';
+import room3 from './assets/testingroom.png';
+import room4 from './assets/serverroom.png';
+import vertical from './assets/newvertical.png';
 import horizontal from './assets/horizontal.png';
 import endTurn from './assets/END TURN.png';
 import pickUp from './assets/PICK UP.png';
-import rollDice from'./assets/ROLL DICE.png';
+import rollDice from './assets/ROLL DICE.png';
+import scoreboard from './assets/scoreboard1.png';
 
 const Game = () => {
     const { playerName } = useParams();
@@ -26,7 +26,7 @@ const Game = () => {
     useEffect(() => {
         console.log("Preloading assets...");
 
-        PIXI.Assets.load([carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice])
+        PIXI.Assets.load([carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice, scoreboard])
             .then(() => {
                 console.log("Assets preloaded successfully");
                 setAssetsLoaded(true);
@@ -43,7 +43,7 @@ const Game = () => {
         console.log("Initializing Pixi.js...");
         const app = new PIXI.Application();
         app.init({
-          width: 800,
+          width: 1000,
           height: 600,
           background: '#1099bb',
         }).then(() => {
@@ -57,9 +57,8 @@ const Game = () => {
         } else {
             console.error("pixiContainerRef.current is null");
         }
-
-        //const boardTexture = PIXI.Assets.get(boardImage);
-        const carpetTexture = PIXI.Assets.get(carpet);
+        
+        const carpetTexture = PIXI.Texture.from(carpet);
         const backgroundTexture = PIXI.Assets.get(background);
         const room1Texture = PIXI.Assets.get(room1);
         const room2Texture = PIXI.Assets.get(room2);
@@ -70,30 +69,28 @@ const Game = () => {
         const rollDiceTexture = PIXI.Assets.get(rollDice);
         const pickUpTexture = PIXI.Assets.get(pickUp);
         const endTurnTexture = PIXI.Assets.get(endTurn);
+        const scoreboardTexture = PIXI.Assets.get(scoreboard);
 
         if (carpetTexture && backgroundTexture && room1Texture && room2Texture && room3Texture && room4Texture) {
             const backgroundSprite = new PIXI.Sprite(backgroundTexture);
             backgroundSprite.x = 0;
             backgroundSprite.y = 0;
-            backgroundSprite.width = 800;
+            backgroundSprite.width = 1000;
             backgroundSprite.height = 600;
             app.stage.addChild(backgroundSprite);
 
-            //const boardSprite = new PIXI.Sprite(boardTexture);
-            //boardSprite.interactive = true;
-            //boardSprite.buttonMode = true;
-            //boardSprite.cursor = 'pointer';
-            //boardSprite.x = 0;
-            //boardSprite.y = 0;
-            //boardSprite.width = 660;
-            //boardSprite.height = 540;
-            //app.stage.addChild(boardSprite);
+            const scoreboardSprite = new PIXI.Sprite(scoreboardTexture);
+            scoreboardSprite.x = 110;
+            scoreboardSprite.y = 90;
+            scoreboardSprite.width = 440;
+            scoreboardSprite.height = 180;
+            app.stage.addChild(scoreboardSprite);
 
             const verticalSprite = new PIXI.Sprite(verticalTexture);
             verticalSprite.x = 670;
             verticalSprite.y = 10;
-            verticalSprite.width = 120;
-            verticalSprite.height = 520;
+            verticalSprite.width = 320;
+            verticalSprite.height = 580;
             app.stage.addChild(verticalSprite);
 
             const horizontalSprite = new PIXI.Sprite(horizontalTexture);
@@ -149,7 +146,19 @@ const Game = () => {
             app.stage.addChild(endTurnSprite);
 
             const createCarpetSprite = (x, y, index) => {
-                const sprite = new PIXI.Sprite(carpetTexture);
+                //const sprite = new PIXI.Sprite(carpetTexture);
+
+                const videoElement = document.createElement('video');
+                videoElement.src = carpet;
+                videoElement.loop = true;
+                videoElement.muted = true;
+                videoElement.autoplay = true;
+                videoElement.playsInline = true;
+                videoElement.addEventListener('loadeddata', () => {
+                videoElement.play();
+                const videoTexture = PIXI.Texture.from(videoElement);
+                const sprite = new PIXI.Sprite(videoTexture);
+                
                 sprite.x = x;
                 sprite.y = y;
                 sprite.width = 110;
@@ -176,6 +185,7 @@ const Game = () => {
                 app.stage.addChild(outline);
                 console.log("Carpet Sprite Dimensions:", sprite.width, sprite.height);
                 console.log("Outline Position:", outline.x, outline.y, sprite.width, sprite.height);
+            });
 
             };
 
