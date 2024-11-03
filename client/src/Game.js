@@ -3,13 +3,18 @@ import { useParams } from 'react-router-dom';
 import ChatPanel from './ChatPanel';
 import './Game.css';
 import * as PIXI from 'pixi.js';
-import boardImage from './assets/board.png';
+//import boardImage from './assets/board.png';
 import carpet from './assets/blue.png';
 import background from './assets/BACK copy.png';
 import room1 from './assets/room1.png';
 import room2 from './assets/room2.png';
 import room3 from './assets/room3.png';
 import room4 from './assets/room4.png';
+import vertical from './assets/vertical.png';
+import horizontal from './assets/horizontal.png';
+import endTurn from './assets/END TURN.png';
+import pickUp from './assets/PICK UP.png';
+import rollDice from'./assets/ROLL DICE.png';
 
 const Game = () => {
     const { playerName } = useParams();
@@ -21,7 +26,7 @@ const Game = () => {
     useEffect(() => {
         console.log("Preloading assets...");
 
-        PIXI.Assets.load([boardImage, carpet, room1, room2, room3, room4, background])
+        PIXI.Assets.load([carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice])
             .then(() => {
                 console.log("Assets preloaded successfully");
                 setAssetsLoaded(true);
@@ -53,15 +58,20 @@ const Game = () => {
             console.error("pixiContainerRef.current is null");
         }
 
-        const boardTexture = PIXI.Assets.get(boardImage);
+        //const boardTexture = PIXI.Assets.get(boardImage);
         const carpetTexture = PIXI.Assets.get(carpet);
         const backgroundTexture = PIXI.Assets.get(background);
         const room1Texture = PIXI.Assets.get(room1);
         const room2Texture = PIXI.Assets.get(room2);
         const room3Texture = PIXI.Assets.get(room3);
         const room4Texture = PIXI.Assets.get(room4);
+        const verticalTexture = PIXI.Assets.get(vertical);
+        const horizontalTexture = PIXI.Assets.get(horizontal);
+        const rollDiceTexture = PIXI.Assets.get(rollDice);
+        const pickUpTexture = PIXI.Assets.get(pickUp);
+        const endTurnTexture = PIXI.Assets.get(endTurn);
 
-        if (boardTexture && carpetTexture && backgroundTexture && room1Texture && room2Texture && room3Texture && room4Texture) {
+        if (carpetTexture && backgroundTexture && room1Texture && room2Texture && room3Texture && room4Texture) {
             const backgroundSprite = new PIXI.Sprite(backgroundTexture);
             backgroundSprite.x = 0;
             backgroundSprite.y = 0;
@@ -69,15 +79,74 @@ const Game = () => {
             backgroundSprite.height = 600;
             app.stage.addChild(backgroundSprite);
 
-            const boardSprite = new PIXI.Sprite(boardTexture);
-            boardSprite.interactive = true;
-            boardSprite.buttonMode = true;
-            boardSprite.cursor = 'pointer';
-            boardSprite.x = 0;
-            boardSprite.y = 0;
-            boardSprite.width = 660;
-            boardSprite.height = 540;
-            app.stage.addChild(boardSprite);
+            //const boardSprite = new PIXI.Sprite(boardTexture);
+            //boardSprite.interactive = true;
+            //boardSprite.buttonMode = true;
+            //boardSprite.cursor = 'pointer';
+            //boardSprite.x = 0;
+            //boardSprite.y = 0;
+            //boardSprite.width = 660;
+            //boardSprite.height = 540;
+            //app.stage.addChild(boardSprite);
+
+            const verticalSprite = new PIXI.Sprite(verticalTexture);
+            verticalSprite.x = 670;
+            verticalSprite.y = 10;
+            verticalSprite.width = 120;
+            verticalSprite.height = 520;
+            app.stage.addChild(verticalSprite);
+
+            const horizontalSprite = new PIXI.Sprite(horizontalTexture);
+            horizontalSprite.x = 5;
+            horizontalSprite.y = 545;
+            horizontalSprite.width = 650;
+            horizontalSprite.height = 50;
+            app.stage.addChild(horizontalSprite);
+
+            const pickUpSprite = new PIXI.Sprite(pickUpTexture);
+            pickUpSprite.x = 80;
+            pickUpSprite.y = 550;
+            pickUpSprite.width = 140;
+            pickUpSprite.height = 40;
+            pickUpSprite.interactive = true;
+            pickUpSprite.buttonMode = true;
+            pickUpSprite.on('pointerover', () => {
+                pickUpSprite.tint = 0xeeeeee;
+            });
+            pickUpSprite.on('pointerout', () => {
+                pickUpSprite.tint = 0xffffff;
+            });
+            app.stage.addChild(pickUpSprite);
+
+            const rollDiceSprite = new PIXI.Sprite(rollDiceTexture);
+            rollDiceSprite.x = 260;
+            rollDiceSprite.y = 550;
+            rollDiceSprite.width = 140;
+            rollDiceSprite.height = 40;
+            rollDiceSprite.interactive = true;
+            rollDiceSprite.buttonMode = true;
+            rollDiceSprite.on('pointerover', () => {
+                rollDiceSprite.tint = 0xeeeeee;
+            });
+            rollDiceSprite.on('pointerout', () => {
+                rollDiceSprite.tint = 0xffffff;
+            });
+            app.stage.addChild(rollDiceSprite);
+
+            const endTurnSprite = new PIXI.Sprite(endTurnTexture);
+            endTurnSprite.x = 440;
+            endTurnSprite.y = 550;
+            endTurnSprite.width = 140;
+            endTurnSprite.height = 40;
+            endTurnSprite.interactive = true;
+            endTurnSprite.buttonMode = true;
+            endTurnSprite.on('pointerover', () => {
+                endTurnSprite.tint = 0xeeeeee;
+            });
+            endTurnSprite.on('pointerout', () => {
+                endTurnSprite.tint = 0xffffff;
+            });
+            app.stage.addChild(endTurnSprite);
 
             const createCarpetSprite = (x, y, index) => {
                 const sprite = new PIXI.Sprite(carpetTexture);
@@ -131,10 +200,10 @@ const Game = () => {
                 sprite.buttonMode = true;
                 sprite.on('pointerover', () => {
                   sprite.tint = 0xeeeeee;
-              });
-              sprite.on('pointerout', () => {
+                });
+                sprite.on('pointerout', () => {
                   sprite.tint = 0xffffff;
-              });
+                });
                 // Add black outline using PIXI.Graphics
                 const outline = new PIXI.Graphics();
                 outline.rect(0, 0, sprite.width, sprite.height);
@@ -148,6 +217,7 @@ const Game = () => {
             createRoomSprite(room2Texture, 330, 270, 220, 90);
             createRoomSprite(room3Texture, 110, 360, 220, 90);
             createRoomSprite(room4Texture, 330, 360, 220, 90);
+
         } else {
             console.error("Failed to get textures from preloaded assets");
         }
