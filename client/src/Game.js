@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import ChatPanel from './ChatPanel';
 import './Game.css';
 import * as PIXI from 'pixi.js';
-import carpet from './assets/carpet.mp4';
+import carpet from './assets/blue.png';
 import background from './assets/BACK copy.png';
 import room1 from './assets/planningroom.png';
 import room2 from './assets/developmentroom.png';
@@ -146,18 +146,8 @@ const Game = () => {
             app.stage.addChild(endTurnSprite);
 
             const createCarpetSprite = (x, y, index) => {
-                //const sprite = new PIXI.Sprite(carpetTexture);
-
-                const videoElement = document.createElement('video');
-                videoElement.src = carpet;
-                videoElement.loop = true;
-                videoElement.muted = true;
-                videoElement.autoplay = true;
-                videoElement.playsInline = true;
-                videoElement.addEventListener('loadeddata', () => {
-                videoElement.play();
-                const videoTexture = PIXI.Texture.from(videoElement);
-                const sprite = new PIXI.Sprite(videoTexture);
+                
+                const sprite = new PIXI.Sprite(carpetTexture);
                 
                 sprite.x = x;
                 sprite.y = y;
@@ -185,7 +175,6 @@ const Game = () => {
                 app.stage.addChild(outline);
                 console.log("Carpet Sprite Dimensions:", sprite.width, sprite.height);
                 console.log("Outline Position:", outline.x, outline.y, sprite.width, sprite.height);
-            });
 
             };
 
