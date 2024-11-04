@@ -9,15 +9,14 @@ class Dice:
     def __init__(self):
         """Constructor
         """
-        self.dice = [rnd.randint(1,6), rnd.randint(1,6)]
+        self.dice = rnd.randint(1,6)
     
     def roll(self):
-        """Method that rolls 2 dice
+        """Method that rolls 1 dice
         """
-        self.dice[0] = rnd.randint(1, 6)
-        self.dice[1] = rnd.randint(1, 6)
+        self.dice = rnd.randint(1, 6)
     
-    def get(self) -> list:
+    def get(self) -> int:
         """Getter method for dice
 
         Returns:

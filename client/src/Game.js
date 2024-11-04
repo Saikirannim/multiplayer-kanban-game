@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useSocket } from './SocketContext';
 import ChatPanel from './ChatPanel';
 import './Game.css';
 import * as PIXI from 'pixi.js';
@@ -15,9 +16,11 @@ import endTurn from './assets/END TURN.png';
 import pickUp from './assets/PICK UP.png';
 import rollDice from './assets/ROLL DICE.png';
 import scoreboard from './assets/scoreboard1.png';
+import popup from './assets/popup.png';
 
 const Game = () => {
     const { playerName } = useParams();
+    const socket = useSocket();
     const pixiContainerRef = useRef(null);
     const appRef = useRef(null);
     const [assetsLoaded, setAssetsLoaded] = useState(false);
@@ -26,7 +29,7 @@ const Game = () => {
     useEffect(() => {
         console.log("Preloading assets...");
 
-        PIXI.Assets.load([carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice, scoreboard])
+        PIXI.Assets.load([carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice, scoreboard, popup])
             .then(() => {
                 console.log("Assets preloaded successfully");
                 setAssetsLoaded(true);
@@ -35,6 +38,49 @@ const Game = () => {
                 console.error("Error preloading assets:", error);
             });
     }, []);
+
+    useEffect(() => {
+        socket.on('alert', (data) => {
+            console.log('Alert from server: ' + data.message);
+            alert(data.message);
+        });
+
+        socket.on('dice_rolled', (data) => {
+            console.log('Dice rolled by ${data.player_name}: ${data.dice}');
+            const maxMove = data.dice;
+            console.log('Player can move up to ${maxMove} tiles.');
+
+            const popupTexture = PIXI.Assets.get(popup);
+            const popupSprite = new PIXI.Sprite(popupTexture);
+            popupSprite.x = 200;
+            popupSprite.y = 150;
+            popupSprite.width = 600;
+            popupSprite.height = 300;
+            const popupText = new PIXI.Text(`${data.player_name} rolled: ${data.dice}, ${data.player_name} can move up to ${maxMove} tiles.`, {
+                fontSize: 24,
+                fill: 0x000000,
+                fontFamily: 'Pixeboy',
+                align: 'center'
+            });
+            popupText.anchor.set(0.5);
+            popupText.x = popupSprite.width / 2;
+            popupText.y = popupSprite.height / 2;
+            popupSprite.addChild(popupText);
+            popupSprite.interactive = true;
+            popupSprite.buttonMode = true;
+            popupSprite.on('pointertap', () => {
+                popupSprite.destroy();
+            });
+
+            appRef.current.stage.addChild(popupSprite);
+        });
+
+        return () => {
+            socket.off('alert');
+            socket.off('dice_rolled');
+        };
+
+    }, [socket]);
 
     // Initialize Pixi.js after assets are loaded
     useEffect(() => {
@@ -127,6 +173,10 @@ const Game = () => {
             });
             rollDiceSprite.on('pointerout', () => {
                 rollDiceSprite.tint = 0xffffff;
+            });
+            rollDiceSprite.on('pointertap', () => {
+                console.log("Roll Dice button clicked");
+                socket.emit('roll_dice');
             });
             app.stage.addChild(rollDiceSprite);
 
@@ -228,7 +278,7 @@ const Game = () => {
             app.destroy(true, { children: true });
             console.log("Pixi.js application destroyed");
         };
-    }, [assetsLoaded]);
+    }, [assetsLoaded, socket]);
 
     return (
         <div className="game">

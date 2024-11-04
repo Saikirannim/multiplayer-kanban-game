@@ -4,6 +4,9 @@ from flask import request, session, url_for
 from flask_socketio import join_room, emit
 import random
 import string
+from .game_state.dice import Dice
+
+dice = Dice()
 
 
 @socketio.on(ON_SET_PLAYER_NAME)
@@ -276,3 +279,24 @@ def request_all_player_ready():
     result = game.all_players_ready()
     
     emit(EMIT_ALL_PLAYERS_READY, {'ready': result}, room=game_code, broadcast=True)
+
+@socketio.on(ON_ROLL_DICE)
+def handle_roll_dice():
+    """
+    Handle a client request to roll the dice.
+    """
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set')
+        return
+    
+    game_code = session[SESSION_GAME_CODE]
+    player_name = session[SESSION_PLAYER_NAME]
+
+    if not game_logic.player_in_game(player_name, game_code):
+        utilities.alert_client('Player not in game')
+        return
+    
+    dice.roll()
+    result = dice.get()
+
+    emit(EMIT_DICE_ROLLED, {'dice': result, 'player_name': player_name}, room=game_code, broadcast=True)

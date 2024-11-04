@@ -20,6 +20,7 @@ EMIT_PLAYER_ROLE_SET = 'player_role_set'                    # Notify the client 
 EMIT_PLAYER_ROLE = 'player_role'                            # <role> Send the client their player role.
 EMIT_PLAYER_READY_CHANGED = 'player_ready_changed'          # Notify the client that their ready status has been changed.
 EMIT_ALL_PLAYERS_READY = 'players_ready'                    # Notify the client if all players are ready or not.
+EMIT_DICE_ROLLED = 'dice_rolled'                            # Notify the client the result of the dice roll
 
 
 # Socket IO on event names.
@@ -36,3 +37,4 @@ ON_SET_PLAYER_ROLE = 'set_player_role'                      # <role> Client requ
 ON_GET_PLAYER_ROLE = 'get_player_role'                      # <role> Client requests their player role.
 ON_SET_PLAYER_READY = 'player_ready_status'                 # <ready> Client notifies the server that they are ready to start the game.
 ON_ALL_PLAYERS_READY = 'all_players_ready'                  # Client asks the server if all players are ready to start the game.
+ON_ROLL_DICE = 'roll_dice'                                  # Client request to roll the dice
