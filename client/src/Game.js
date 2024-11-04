@@ -46,9 +46,9 @@ const Game = () => {
         });
 
         socket.on('dice_rolled', (data) => {
-            console.log('Dice rolled by ${data.player_name}: ${data.dice}');
+            console.log(`Dice rolled by ${data.player_name}: ${data.dice}`);
             const maxMove = data.dice;
-            console.log('Player can move up to ${maxMove} tiles.');
+            console.log(`Player can move up to ${maxMove} tiles.`);
 
             const popupTexture = PIXI.Assets.get(popup);
             const popupSprite = new PIXI.Sprite(popupTexture);
