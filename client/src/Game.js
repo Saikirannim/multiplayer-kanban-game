@@ -22,6 +22,37 @@ import Developer from './assets/developer.png';
 import Tester from './assets/tester.png';
 import Deployer from './assets/deployer.png';
 
+
+import planning1 from './assets/Planning_01.png';
+import planning2 from './assets/Planning_02.png';
+import planning3 from './assets/Planning_03.png';
+import planning4 from './assets/Planning_04.png';
+import planning5 from './assets/Planning_05.png';
+import development1 from './assets/Development_01.png';
+import development2 from './assets/Development_02.png';
+import development3 from './assets/Development_03.png';
+import development4 from './assets/Development_04.png';
+import development5 from './assets/Development_05.png';
+import development6 from './assets/Development_06.png';
+import development7 from './assets/Development_07.png';
+import development8 from './assets/Development_08.png';
+import testing1 from './assets/Testing_01.png';
+import testing2 from './assets/Testing_02.png';
+import testing3 from './assets/Testing_03.png';
+import testing4 from './assets/Testing_04.png';
+import deployment1 from './assets/Deployment_01.png';
+import deployment2 from './assets/Deployment_02.png';
+import deployment3 from './assets/Deployment_03.png';
+
+const taskCards = [
+    planning1, planning2, planning3, planning4, planning5,
+    development1, development2, development3, development4, development5,
+    development6, development7, development8,
+    testing1, testing2, testing3, testing4,
+    deployment1, deployment2, deployment3
+];
+
+
 const Game = () => {
     const { playerName } = useParams();
     const socket = useSocket();
@@ -42,12 +73,19 @@ const Game = () => {
         deployer: 15
     });
 
+    const [availableAssets] = useState(taskCards);
+    //const [pickedAssets, setPickedAssets] = useState([]);
 
     // First useEffect: Preload assets
     useEffect(() => {
         console.log("Preloading assets...");
 
-        PIXI.Assets.load([Planner, Developer, Tester, Deployer, carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice, scoreboard, popup])
+        PIXI.Assets.load([Planner, Developer, Tester, Deployer, carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice, scoreboard, popup,
+            planning1, planning2, planning3, planning4, planning5,
+            development1, development2, development3, development4, development5,
+            development6, development7, development8,
+            testing1, testing2, testing3, testing4,
+            deployment1, deployment2, deployment3])
             .then(() => {
                 console.log("Assets preloaded successfully");
                 setAssetsLoaded(true);
@@ -217,6 +255,37 @@ const Game = () => {
             pickUpSprite.on('pointerout', () => {
                 pickUpSprite.tint = 0xffffff;
             });
+
+            pickUpSprite.on('pointertap', () => {
+                if (activePlayer === playerName) {
+                    console.log("Pick Up button clicked by active player");
+    
+                    const randomIndex = Math.floor(Math.random() * availableAssets.length);
+                    const selectedAsset = availableAssets[randomIndex];
+                    console.log(randomIndex);
+                    console.log(selectedAsset);
+                    // Create and display the asset sprite
+                    const assetTexture = PIXI.Assets.get(selectedAsset);
+                    const assetSprite = new PIXI.Sprite(assetTexture);
+                    assetSprite.width = 220;
+                    assetSprite.height = 360;
+                    assetSprite.x = 200; // Position in the center of the screen
+                    assetSprite.y = 150;
+                    assetSprite.interactive = true;
+                    assetSprite.buttonMode = true;
+    
+                    assetSprite.on('pointertap', () => {
+                        // Destroy the asset on click
+                        console.log("Asset picked up and clicked to destroy.");
+                        assetSprite.destroy();
+                    });
+    
+                    // Add asset to the stage
+                    app.stage.addChild(assetSprite);
+                    
+                }
+            });
+
             app.stage.addChild(pickUpSprite);
             pickUpSpriteRef.current = pickUpSprite;
 
@@ -373,7 +442,7 @@ const Game = () => {
             //socket.off('player_moved');
             console.log("Pixi.js application destroyed");
         };
-    }, [assetsLoaded, socket, activePlayer, playerName]);
+    }, [assetsLoaded, socket, activePlayer, playerName, availableAssets]);
 
     
 
