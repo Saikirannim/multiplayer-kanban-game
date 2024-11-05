@@ -8,7 +8,7 @@ class Square:
     def getIsChance(self) -> bool:
         return self.isChance
     
-    def getIsRoom(self) -> list:
+    def getRooms(self) -> list:
         return self.rooms
     
     def setAddRoom(self, room):
