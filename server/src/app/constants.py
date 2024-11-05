@@ -28,6 +28,8 @@ EMIT_ROLLED_DICE = 'rolled_dice'                            # Notify all clients
 EMIT_PLAYER_MOVED = 'player_moved'                          # Notify all clients that a player has moved.
 EMIT_PLAYER_TURN = 'player_turn'                            # Notify all clients that it is a player's turn.
 EMIT_SCOREBOARD = 'scoreboard'                              # Send the client the current scoreboard.
+EMIT_ROUND = 'round'                                        # Notify all clients of the current round.
+EMIT_PLAYER_ACTIONS = 'player_actions'                      # Notify all clients of the current player's actions.
 
 
 # Socket IO on event names.
@@ -53,4 +55,6 @@ ON_END_TURN = 'end_turn'                                    # Client requests to
 ON_ROLL_DICE = 'roll_dice'                                  # Client requests to roll the dice.
 ON_USE_ABILITY = 'use_ability'                              # Client requests to use their ability.
 ON_GET_SCOREBOARD = 'get_scoreboard'                        # Client requests the current scoreboard.
+ON_GET_ROUND = 'get_round'                                  # Client requests the current round.
+ON_GET_PLAYER_ACTIONS = 'get_player_actions'                # Client requests the current player's actions.
 

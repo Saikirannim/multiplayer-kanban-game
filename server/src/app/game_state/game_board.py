@@ -106,4 +106,7 @@ class GameBoard:
 
     def get_scoreboard(self) -> scoreboard.Scoreboard:
         return self.scoreboard
+    
+    def get_actions(self) -> int:
+        return self.actions
 

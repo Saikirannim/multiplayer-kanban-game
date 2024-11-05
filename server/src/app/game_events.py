@@ -3,8 +3,6 @@ from .game_state.game_board import GameBoard
 from .constants import *
 from flask import request, session, url_for
 from flask_socketio import join_room, emit
-import random
-import string
 
 @socketio.on(ON_ROLL_DICE)
 def roll_dice():
@@ -43,3 +41,11 @@ def use_ability(data):
 @socketio.on(ON_GET_SCOREBOARD)
 def get_scoreboard():
     emit(EMIT_SCOREBOARD, GameBoard.get_scoreboard())
+
+@socketio.on(ON_GET_ROUND)
+def get_round():
+    emit(EMIT_ROUND, GameBoard.get_round())
+
+@socketio.on(ON_GET_PLAYER_ACTIONS)
+def get_player_actions():
+    emit(EMIT_PLAYER_ACTIONS, GameBoard.get_actions())
