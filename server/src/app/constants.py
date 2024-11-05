@@ -21,6 +21,14 @@ EMIT_PLAYER_ROLE = 'player_role'                            # <role> Send the cl
 EMIT_PLAYER_READY_CHANGED = 'player_ready_changed'          # Notify the client that their ready status has been changed.
 EMIT_ALL_PLAYERS_READY = 'players_ready'                    # Notify the client if all players are ready or not.
 
+# Constants associated with the game state.
+EMIT_TASK_CARD_COMPLETED = 'task_card_completed'            # Notify all clients that a task card has been completed.
+EMIT_TASK_CARD_PICKED = 'task_card_picked'                  # Notify all clients that a task card has been picked up.
+EMIT_ROLLED_DICE = 'rolled_dice'                            # Notify all clients that the dice has been rolled.
+EMIT_PLAYER_MOVED = 'player_moved'                          # Notify all clients that a player has moved.
+EMIT_PLAYER_TURN = 'player_turn'                            # Notify all clients that it is a player's turn.
+EMIT_SCOREBOARD = 'scoreboard'                              # Send the client the current scoreboard.
+
 
 # Socket IO on event names.
 ON_CREATE_GAME = 'create_game'                              # Client requests to create a new game.
@@ -36,3 +44,13 @@ ON_SET_PLAYER_ROLE = 'set_player_role'                      # <role> Client requ
 ON_GET_PLAYER_ROLE = 'get_player_role'                      # <role> Client requests their player role.
 ON_SET_PLAYER_READY = 'player_ready_status'                 # <ready> Client notifies the server that they are ready to start the game.
 ON_ALL_PLAYERS_READY = 'all_players_ready'                  # Client asks the server if all players are ready to start the game.
+
+# game logic
+ON_MOVE_PLAYER = 'move_player'                              # Client requests to move their player.
+ON_PICK_TASK = 'pick_task'                                  # Client requests to pick a task.
+ON_COMPLETE_TASK = 'complete_task'                          # Client requests to complete a task.
+ON_END_TURN = 'end_turn'                                    # Client requests to end their turn.
+ON_ROLL_DICE = 'roll_dice'                                  # Client requests to roll the dice.
+ON_USE_ABILITY = 'use_ability'                              # Client requests to use their ability.
+ON_GET_SCOREBOARD = 'get_scoreboard'                        # Client requests the current scoreboard.
+

@@ -2,12 +2,15 @@
 from server.src.app.game_state import turn_indicator
 from server.src.app.game_state import scoreboard
 from server.src.app.game_state import square
+from server.src.app.game_state import player
+from server.src.app.game_state import dice
 
 class GameBoard:
     def __init__(self, players, curr_turn, task_cards):
         self.round = 1
         self.moves = 0
         self.actions = 3
+        self.dice = dice.Dice()
         self.board_grid = []
         for _ in range(20):
             self.board_grid.append(square.Square(False))
@@ -88,3 +91,19 @@ class GameBoard:
         # check if the game has been lost
         return self.round == 12
     
+    def roll_dice(self) -> int:
+        self.dice.roll()
+        return self.dice.get()
+    
+    def get_curr_player(self) -> player.Player:
+        return self.players[self.curr_turn]
+    
+    def pick_task(self):
+        self.get_curr_player().pick_task(self.task_cards.pop())
+
+    def complete_task(self, task):
+        self.get_curr_player().complete_task(task)
+
+    def get_scoreboard(self) -> scoreboard.Scoreboard:
+        return self.scoreboard
+
