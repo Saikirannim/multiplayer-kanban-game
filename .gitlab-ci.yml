@@ -20,23 +20,59 @@ build_client:
     - npm run build         # Run the normal build
   artifacts:
     paths:
-      - client/build/    # Store the build output from the server/src/build directory
+      - client/build/       # Store the build output from the client/build directory
   tags:
     - docker
 
 deploy_to_github:
   stage: deploy
   script:
+    # Install rsync
+    - apt-get update && apt-get install -y rsync
+
+    # Configure Git
     - git config --global user.email "tandyrowa@myvuw.ac.nz"
     - git config --global user.name "Rowan CI Bot"         
+
+    # Clone the GitHub deployment repository
     - git clone https://oauth2:${GITHUB_TOKEN}@github.com/Comrade-Questions/engr302-deployment.git deploy-repo
     - cd deploy-repo
-    - mkdir -p server/src/build                                  # Ensure the directory exists
-    - rm -rf server/src/build/*                                  # Remove old build files
-    - cp -r ${CI_PROJECT_DIR}/client/build/* server/src/build/   # Copy new build files from GitLab's build output
+
+    ### Step 1: Commit and Push Code Changes from GitLab to GitHub ###
+    
+    # Synchronize code files from GitLab to GitHub repository, excluding server/src/build/ and client/node_modules/
+    #- rsync -av --exclude='.git/' --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/ ./ || true
+    - rsync -av --exclude='.git/' --exclude='server/src/build/' --exclude='client/node_modules/' ${CI_PROJECT_DIR}/deploy-repo. ./ || true
+
+    
+    # Stage all changes
     - git add .
-    - git commit -m "Auto-deploy from GitLab CI"
-    - git push origin main                                       # Push to GitHub's main branch
+
+    # Commit changes if there are any; continue if there's nothing to commit
+    - git commit -m "Auto-deploy code changes from GitLab CI" || echo "No code changes to commit"
+
+    # Push code changes to GitHub
+    - git push origin main
+
+    ### Step 2: Commit and Push the Build Folder to GitHub ###
+    
+    # Ensure the build directory exists in the deployment repo
+    - mkdir -p server/src/build                                  
+    
+    # Remove old build files
+    - rm -rf server/src/build/*                                  
+    
+    # Copy new build files from GitLab's build output
+    - cp -r ${CI_PROJECT_DIR}/client/build/* server/src/build/   
+    
+    # Stage the build folder changes
+    - git add server/src/build/
+
+    # Commit build changes if there are any; continue if there's nothing to commit
+    - git commit -m "Auto-deploy build from GitLab CI" || echo "No build changes to commit"
+
+    # Push build changes to GitHub
+    - git push origin main                                       
   only:
     - main
   tags:

@@ -4,6 +4,7 @@ import { useSocket } from './SocketContext';
 //import PlayerList from './PlayerList';
 //import DevConsole from './DevConsole'; // Import the Console component
 import ChatPanel from './ChatPanel';
+import { useNavigate } from 'react-router-dom';
 import * as PIXI from 'pixi.js';
 import './GamePage.css'; // Import the CSS file
 import { RadioGroup, CheckBox } from '@pixi/ui'; 
@@ -15,6 +16,7 @@ import deployerImage from './assets/deployer.png';
 const GamePage = () => {
   const { playerName, gameCode } = useParams(); // Access the route parameters
   const socket = useSocket();
+  const navigate = useNavigate();
   const pixiContainerRef = useRef(null); // Ref for the Pixi.js canvas
   const textRef = useRef(null);
   const appRef = useRef(null);
@@ -23,6 +25,7 @@ const GamePage = () => {
   const [players, setPlayerNames] = useState([]);
   const [isReady, setIsReady] = useState(false);
   const [isAppInitialized, setIsAppInitialized] = useState(false);
+  //const [startGame, setStartGame] = useState(false);
 
   useEffect(() => {
     socket.on('alert', (data) => {
@@ -50,13 +53,32 @@ const GamePage = () => {
       }
     });
 
+    socket.on('players_ready', (data) =>{
+      console.log('Received all players ready state: ', data);
+      //setStartGame(data);
+      if (data.ready){
+        console.log("Navigate to actual game page");
+        navigate(`/game/${playerName}/${gameCode}/game`);
+      }else{
+        console.log("All players need to be ready")
+      }
+
+    });
+
+    socket.on('player_role_set', (data) =>{
+      console.log('Received player role is set: ', data.role);
+
+    });
+
     return () => {
       socket.off('alert');
       socket.off('game_started');
       socket.off('player_names');
       socket.off('player_ready_changed');
+      socket.off('player_ready');
+      socket.off('player_role_set');
     };
-  }, [socket, playerName]);
+  }, [socket, playerName, gameCode, navigate]);
 
   // Initialize Pixi.js
     useEffect(() => {
@@ -120,8 +142,9 @@ const GamePage = () => {
 
         // Ready button click event
         startButton.on('pointerdown', () => {
-          console.log("Ready Up button clicked!");
-          //socket.emit('player_ready', { playerName }); // Emit a ready event to the server
+          console.log("Start button clicked!");
+          socket.emit('all_players_ready'); // Emit all players ready to the server
+          
         });
 
         app.stage.addChild(startButton); // Add the button to the Pixi stage
@@ -221,6 +244,8 @@ const GamePage = () => {
         // Use the onChange.connect method for RadioGroup
         roleRadioGroup.onChange.connect((selectedItemID, selectedVal) => {
           console.log('Role Selected:', selectedItemID, selectedVal);
+          socket.emit('set_player_role', {role: selectedVal});
+          
 
           // Load the corresponding image based on the selected role
           const trimmedVal = selectedVal.trim();
@@ -244,7 +269,7 @@ const GamePage = () => {
           console.log("Pixi.js application destroyed");
         };
       
-    }, [gameCode]);
+    }, [gameCode, socket]);
 
   // New useEffect to update the player list when players change
   useEffect(() => {

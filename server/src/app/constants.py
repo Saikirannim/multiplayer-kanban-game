@@ -19,6 +19,7 @@ EMIT_TERMINAL = 'terminal_server'                           # Send a message to 
 EMIT_PLAYER_ROLE_SET = 'player_role_set'                    # Notify the client that their player role has been set.
 EMIT_PLAYER_ROLE = 'player_role'                            # <role> Send the client their player role.
 EMIT_PLAYER_READY_CHANGED = 'player_ready_changed'          # Notify the client that their ready status has been changed.
+EMIT_ALL_PLAYERS_READY = 'players_ready'                    # Notify the client if all players are ready or not.
 
 # Constants associated with the game state.
 EMIT_TASK_CARD_COMPLETED = 'task_card_completed'            # Notify all clients that a task card has been completed.
