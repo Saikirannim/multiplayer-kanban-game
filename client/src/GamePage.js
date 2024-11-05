@@ -10,7 +10,7 @@ import plannerImage from './assets/planner.png';
 import developerImage from './assets/developer.png';
 import testerImage from './assets/tester.png';
 import deployerImage from './assets/deployer.png';
-import background from './assets/BACK copy.png';
+import background from './assets/back.png';
 
 const GamePage = () => {
   const { playerName, gameCode } = useParams(); // Access the route parameters

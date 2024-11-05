@@ -4,7 +4,7 @@ import { useSocket } from './SocketContext';
 import { useNavigate } from 'react-router-dom';
 import * as PIXI from 'pixi.js';
 import { ButtonContainer, Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
-import background from './assets/BACK copy.png';
+import background from './assets/back.png';
 
 const LobbyPage = () => {
   const { playerName } = useParams();

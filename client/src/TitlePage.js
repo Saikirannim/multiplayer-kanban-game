@@ -7,7 +7,7 @@ import { Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
 // Import images as modules
 import prehoverImage from './assets/ContinuePreHover.png';
 import hoverImage from './assets/ContinuePostHover.png';
-import background from './assets/BACK copy.png';
+import background from './assets/back.png';
 
 
 const TitlePage = () => {
@@ -47,20 +47,20 @@ const TitlePage = () => {
             backgroundSprite.height = app.screen.height;
             app.stage.addChild(backgroundSprite); // Add the background first
 
-            // Add the title text after background
-            document.fonts.ready.then(() => {
-                const titleText = new PIXI.Text('Welcome to PMBOKalypse', {
-                    fontFamily: 'Pixeboy',  // Custom font
-                    fontSize: 48,
-                    fill: '#ffffff',
-                    align: 'center',
-                });
-                titleText.anchor.set(0.5);
-                titleText.x = app.screen.width / 2;
-                titleText.y = 100;
-                app.stage.addChild(titleText);
-                console.log(`Title text added at x=${titleText.x}, y=${titleText.y}`);
-            });
+            // // Add the title text after background
+            // document.fonts.ready.then(() => {
+            //     const titleText = new PIXI.Text('Welcome to PMBOKalypse', {
+            //         fontFamily: 'Pixeboy',  // Custom font
+            //         fontSize: 48,
+            //         fill: '#ffffff',
+            //         align: 'center',
+            //     });
+            //     titleText.anchor.set(0.5);
+            //     titleText.x = app.screen.width / 2;
+            //     titleText.y = 100;
+            //     app.stage.addChild(titleText);
+            //     console.log(`Title text added at x=${titleText.x}, y=${titleText.y}`);
+            // });
 
             // Input Field from @pixi/ui
             const input = new Input({
