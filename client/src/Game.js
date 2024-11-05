@@ -17,19 +17,37 @@ import pickUp from './assets/PICK UP.png';
 import rollDice from './assets/ROLL DICE.png';
 import scoreboard from './assets/scoreboard1.png';
 import popup from './assets/popup.png';
+import Planner from './assets/planner.png';
+import Developer from './assets/developer.png';
+import Tester from './assets/tester.png';
+import Deployer from './assets/deployer.png';
 
 const Game = () => {
     const { playerName } = useParams();
     const socket = useSocket();
     const pixiContainerRef = useRef(null);
     const appRef = useRef(null);
+    const popupSpriteRef = useRef(null); // Add useRef for popupSprite
+    const rollDiceSpriteRef = useRef(null); // Ref for roll dice button
+    const pickUpSpriteRef = useRef(null); // Ref for roll dice button
+    const endTurnSpriteRef = useRef(null); // Ref for end turn button
+    const carpetSpritesRef = useRef([]);
+    const playerSprites = useRef({});
     const [assetsLoaded, setAssetsLoaded] = useState(false);
+    const [activePlayer, setActivePlayer] = useState(null);
+    const playerRoles = useRef({
+        planner: 0,
+        developer: 5,
+        tester: 10,
+        deployer: 15
+    });
+
 
     // First useEffect: Preload assets
     useEffect(() => {
         console.log("Preloading assets...");
 
-        PIXI.Assets.load([carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice, scoreboard, popup])
+        PIXI.Assets.load([Planner, Developer, Tester, Deployer, carpet, room1, room2, room3, room4, background, vertical, horizontal, endTurn, pickUp, rollDice, scoreboard, popup])
             .then(() => {
                 console.log("Assets preloaded successfully");
                 setAssetsLoaded(true);
@@ -56,7 +74,7 @@ const Game = () => {
             popupSprite.y = 150;
             popupSprite.width = 600;
             popupSprite.height = 300;
-            const popupText = new PIXI.Text(`${data.player_name} rolled: ${data.dice}, ${data.player_name} can move up to ${maxMove} tiles.`, {
+            const popupText = new PIXI.Text(`${data.player_name} rolled: ${maxMove}, ${data.player_name} can move up to ${maxMove} tiles.`, {
                 fontSize: 24,
                 fill: 0x000000,
                 fontFamily: 'Pixeboy',
@@ -70,14 +88,47 @@ const Game = () => {
             popupSprite.buttonMode = true;
             popupSprite.on('pointertap', () => {
                 popupSprite.destroy();
+                popupSpriteRef.current = null; // Set to null once destroyed
             });
 
+            popupSpriteRef.current = popupSprite; // Store reference to popupSprite
             appRef.current.stage.addChild(popupSprite);
+        });
+
+        socket.on('player_moved', (data) => {
+            const { player_name, target_position } = data;
+            console.log(`Player ${player_name} moved to position ${target_position}`);
+
+            const playerSprite = playerSprites.current[player_name];
+            if (playerSprite) {
+                const carpetSprite = carpetSpritesRef.current[target_position];
+                if (carpetSprite) {
+                    playerSprite.x = carpetSprite.x + carpetSprite.width / 2;
+                    playerSprite.y = carpetSprite.y + carpetSprite.height / 2;
+                } else {
+                    console.error(`Carpet sprite with id ${target_position} not found`);
+                }
+            } else {
+                console.error(`Player sprite for ${player_name} not found`);
+            }
+        });
+
+        socket.on('ended_turn', (data) => {
+            console.log(`Next player is ${data.next_player}`);
+            setActivePlayer(data.next_player);
+        });
+
+        socket.on('active_player_changed', (data) => {
+            console.log(`Active player is now: ${data.active_player}`);
+            setActivePlayer(data.active_player);
         });
 
         return () => {
             socket.off('alert');
             socket.off('dice_rolled');
+            socket.off('player_moved');
+            socket.off('ended_turn');
+            socket.off('active_player_changed');
         };
 
     }, [socket]);
@@ -117,6 +168,13 @@ const Game = () => {
         const endTurnTexture = PIXI.Assets.get(endTurn);
         const scoreboardTexture = PIXI.Assets.get(scoreboard);
 
+        const playerTextures = {
+            planner: PIXI.Texture.from(Planner),
+            developer: PIXI.Texture.from(Developer),
+            tester: PIXI.Texture.from(Tester),
+            deployer: PIXI.Texture.from(Deployer),
+        };
+
         if (carpetTexture && backgroundTexture && room1Texture && room2Texture && room3Texture && room4Texture) {
             const backgroundSprite = new PIXI.Sprite(backgroundTexture);
             backgroundSprite.x = 0;
@@ -151,8 +209,8 @@ const Game = () => {
             pickUpSprite.y = 550;
             pickUpSprite.width = 140;
             pickUpSprite.height = 40;
-            pickUpSprite.interactive = true;
-            pickUpSprite.buttonMode = true;
+            pickUpSprite.interactive = activePlayer === playerName;
+            pickUpSprite.buttonMode = activePlayer === playerName;
             pickUpSprite.on('pointerover', () => {
                 pickUpSprite.tint = 0xeeeeee;
             });
@@ -160,14 +218,15 @@ const Game = () => {
                 pickUpSprite.tint = 0xffffff;
             });
             app.stage.addChild(pickUpSprite);
+            pickUpSpriteRef.current = pickUpSprite;
 
             const rollDiceSprite = new PIXI.Sprite(rollDiceTexture);
             rollDiceSprite.x = 260;
             rollDiceSprite.y = 550;
             rollDiceSprite.width = 140;
             rollDiceSprite.height = 40;
-            rollDiceSprite.interactive = true;
-            rollDiceSprite.buttonMode = true;
+            rollDiceSprite.interactive = activePlayer === playerName;
+            rollDiceSprite.buttonMode = activePlayer === playerName;
             rollDiceSprite.on('pointerover', () => {
                 rollDiceSprite.tint = 0xeeeeee;
             });
@@ -177,23 +236,32 @@ const Game = () => {
             rollDiceSprite.on('pointertap', () => {
                 console.log("Roll Dice button clicked");
                 socket.emit('roll_dice');
+                
             });
             app.stage.addChild(rollDiceSprite);
+            rollDiceSpriteRef.current = rollDiceSprite;
 
             const endTurnSprite = new PIXI.Sprite(endTurnTexture);
             endTurnSprite.x = 440;
             endTurnSprite.y = 550;
             endTurnSprite.width = 140;
             endTurnSprite.height = 40;
-            endTurnSprite.interactive = true;
-            endTurnSprite.buttonMode = true;
+            endTurnSprite.interactive = activePlayer === playerName;
+            endTurnSprite.buttonMode = activePlayer === playerName;
             endTurnSprite.on('pointerover', () => {
                 endTurnSprite.tint = 0xeeeeee;
             });
             endTurnSprite.on('pointerout', () => {
                 endTurnSprite.tint = 0xffffff;
             });
+            endTurnSprite.on('pointertap', () => {
+                if (activePlayer === playerName){
+                    console.log("End Turn button clicked");
+                    socket.emit('end_turn');
+                }
+            });
             app.stage.addChild(endTurnSprite);
+            endTurnSpriteRef.current = endTurnSprite;
 
             const createCarpetSprite = (x, y, index) => {
                 
@@ -203,8 +271,8 @@ const Game = () => {
                 sprite.y = y;
                 sprite.width = 110;
                 sprite.height = 90;
-                sprite.interactive = true;
-                sprite.buttonMode = true;
+                sprite.interactive = activePlayer === playerName;
+                sprite.buttonMode = activePlayer === playerName;
 
                 sprite.id = index; // assigning id
                 sprite.on('pointerover', () => {
@@ -214,7 +282,11 @@ const Game = () => {
                     sprite.tint = 0xffffff;
                 });
                 sprite.on('pointertap', () => {
-                  console.log(`Carpet Sprite Clicked: ${sprite.id}`);
+                    if (activePlayer === playerName) {
+                        console.log(`Carpet Sprite Clicked: ${sprite.id}`);
+                        socket.emit('player_move', { target_position: sprite.id });
+                    }
+                    console.log(`Carpet Sprite Clicked: ${sprite.id}`);
                 });
                 // Add black outline using PIXI.Graphics
                 const outline = new PIXI.Graphics();
@@ -223,8 +295,9 @@ const Game = () => {
                 outline.position.set(sprite.x, sprite.y);
                 app.stage.addChild(sprite);
                 app.stage.addChild(outline);
-                console.log("Carpet Sprite Dimensions:", sprite.width, sprite.height);
-                console.log("Outline Position:", outline.x, outline.y, sprite.width, sprite.height);
+                carpetSpritesRef.current[index] = sprite;
+                //console.log("Carpet Sprite Dimensions:", sprite.width, sprite.height);
+                //console.log("Outline Position:", outline.x, outline.y, sprite.width, sprite.height);
 
             };
 
@@ -238,6 +311,25 @@ const Game = () => {
             ];
 
             carpetPositions.forEach((pos, index) => createCarpetSprite(pos.x, pos.y, index));
+
+            Object.keys(playerRoles.current).forEach((role) => {
+                const texture = playerTextures[role];
+                const initialPosition = playerRoles.current[role];
+    
+                const sprite = new PIXI.Sprite(texture);
+                sprite.width = 40;
+                sprite.height = 40;
+                sprite.anchor.set(0.5);
+    
+                const carpetSprite = carpetSpritesRef.current[initialPosition];
+                if (carpetSprite) {
+                    sprite.x = carpetSprite.x + carpetSprite.width / 2;
+                    sprite.y = carpetSprite.y + carpetSprite.height / 2;
+                    app.stage.addChild(sprite);
+                    playerSprites.current[role] = sprite;
+                    console.log(`Initialized player sprite for ${role} at position ${initialPosition}`);
+                }
+            });
 
             const createRoomSprite = (texture, x, y, width, height) => {
                 const sprite = new PIXI.Sprite(texture);
@@ -267,6 +359,8 @@ const Game = () => {
             createRoomSprite(room3Texture, 110, 360, 220, 90);
             createRoomSprite(room4Texture, 330, 360, 220, 90);
 
+
+
         } else {
             console.error("Failed to get textures from preloaded assets");
         }
@@ -276,9 +370,12 @@ const Game = () => {
 
         return () => {
             app.destroy(true, { children: true });
+            //socket.off('player_moved');
             console.log("Pixi.js application destroyed");
         };
-    }, [assetsLoaded, socket]);
+    }, [assetsLoaded, socket, activePlayer, playerName]);
+
+    
 
     return (
         <div className="game">

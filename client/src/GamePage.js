@@ -173,8 +173,8 @@ const GamePage = () => {
         // Ready button click event
         startButton.on('pointerdown', () => {
           console.log("Start button clicked!");
-          //socket.emit('all_players_ready'); // Emit all players ready to the server
-          navigate(`/game/${playerName}/${gameCode}/game`);
+          socket.emit('all_players_ready'); // Emit all players ready to the server
+          //navigate(`/game/${playerName}/${gameCode}/game`);
           
         });
 
@@ -287,7 +287,7 @@ const GamePage = () => {
         // Use the onChange.connect method for RadioGroup
         roleRadioGroup.onChange.connect((selectedItemID, selectedVal) => {
           console.log('Role Selected:', selectedItemID, selectedVal);
-          socket.emit('set_player_role', {role: selectedVal});
+          socket.emit('set_player_role', {role: selectedVal.trim()});
           
 
           // Load the corresponding image based on the selected role

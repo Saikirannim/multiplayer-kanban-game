@@ -5,6 +5,12 @@ from flask_socketio import join_room, emit
 import random
 import string
 from .game_state.dice import Dice
+from .game_state.game_board import GameBoard
+from .game_state.player import Player
+from .game_state.turn_indicator import TurnIndicator
+
+#game_board = GameBoard() #Global gameboard
+games = {}
 
 dice = Dice()
 
@@ -30,6 +36,7 @@ def set_player_name(data):
 
     session[SESSION_PLAYER_NAME] = player_name
 
+
     emit(EMIT_PLAYER_NAME_SET, {SESSION_PLAYER_NAME: player_name})
 
 
@@ -52,6 +59,7 @@ def create_game():
     game_code = utilities.generate_game_code()
 
     result = game_logic.create_game(game_code)
+    games[game_code] = GameBoard()
 
     if not result:
         utilities.alert_client('Failed to create game!')
@@ -103,11 +111,15 @@ def join_game(data):
 
 @socketio.on(ON_CHAT_SERVER)
 def handle_chat_message(data):
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set!')
+        return
+    game_code = session[SESSION_GAME_CODE]
     message = data['message']
     sender_name = data['senderName']
     
     # Broadcast the message to all connected clients
-    emit(EMIT_CHAT_CLIENT, {'message': message, 'senderName': sender_name}, broadcast=True)
+    emit(EMIT_CHAT_CLIENT, {'message': message, 'senderName': sender_name}, room=game_code, broadcast=True)
 
 @socketio.on(ON_DISCONNECT)
 def handle_disconnect():
@@ -197,6 +209,7 @@ def set_player_role(data):
     
     player_name = session[SESSION_PLAYER_NAME]
     game_code = session[SESSION_GAME_CODE]
+    game_board = games.get(game_code)
     role = data['role']
 
     if not game_logic.player_in_game(player_name, game_code):
@@ -204,6 +217,11 @@ def set_player_role(data):
         return
     
     game = game_logic.get_game(game_code)
+    # Remove old role if player has already chosen a role
+    if player_name in game_board.players:
+        print(f"Removing player {player_name} from game board before updating role.")
+        game_board.remove_player(player_name)
+
     result = game.assign_role(player_name, role)
 
     if not result:
@@ -211,10 +229,22 @@ def set_player_role(data):
     
     session[SESSION_PLAYER_ROLE] = role
     print(f'Player role set to {role}')
+
+    #Adding player to the game board
+    #player = Player(name=player_name, role=role, position=0)
+    game_board.add_player(player_name, role)
+    session[SESSION_PLAYER_ROLE] = role
+    print(f'Player {player_name} with role {role} added to the game board.')
+    print(game_board.players)
+    print(len(game_board.players))
+
     emit(EMIT_PLAYER_ROLE_SET, {'role': role})
 
 @socketio.on(ON_GET_PLAYER_ROLE)
 def request_player_role():
+
+    game_code = session[SESSION_GAME_CODE]
+    
 
     if not utilities.validate_session_data():
         utilities.alert_client('Session data not set!')
@@ -222,7 +252,7 @@ def request_player_role():
     
     role = session[SESSION_PLAYER_ROLE]
 
-    emit(EMIT_PLAYER_ROLE, {'role': role})
+    emit(EMIT_PLAYER_ROLE, {'role': role}, room=game_code, broadcast=True)
 
 
 @socketio.on(ON_SET_PLAYER_READY)
@@ -271,14 +301,26 @@ def request_all_player_ready():
         utilities.alert_client('Session data not set!')
         return
 
+    game_board = games.get(game_code)
     if not game_logic.player_in_game(player_name, game_code):
         utilities.alert_client('Player not in game!')
         return
     
     game = game_logic.get_game(game_code)
     result = game.all_players_ready()
-    
+
+    if not result:
+        utilities.alert_client('All players need to be ready to start!')
+        return
+
+    #game_board = game_logic.get_game(game_code)
+    active_player_name = game_board.get_current_player()
+    print(f'Initial active player is: {active_player_name}')
+
+    # Emit event to inform all clients about the initial active player
     emit(EMIT_ALL_PLAYERS_READY, {'ready': result}, room=game_code, broadcast=True)
+    socketio.sleep(2)
+    emit(EMIT_ACTIVE_PLAYER_CHANGED, {'active_player': active_player_name}, room=game_code, broadcast=True)
 
 @socketio.on(ON_ROLL_DICE)
 def handle_roll_dice():
@@ -291,6 +333,7 @@ def handle_roll_dice():
     
     game_code = session[SESSION_GAME_CODE]
     player_name = session[SESSION_PLAYER_NAME]
+    game_board = games.get(game_code)
 
     if not game_logic.player_in_game(player_name, game_code):
         utilities.alert_client('Player not in game')
@@ -298,5 +341,79 @@ def handle_roll_dice():
     
     dice.roll()
     result = dice.get()
+    game_board.set_roll_dice(result)
 
     emit(EMIT_DICE_ROLLED, {'dice': result, 'player_name': player_name}, room=game_code, broadcast=True)
+
+
+@socketio.on(ON_PLAYER_MOVE)
+def handle_move_player(data):
+    """
+    Handle a player's move request. Validates the move and updates the player's position.
+    :param data: Data from the client containing the target position.
+    """
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set!')
+        return
+    
+    if not utilities.data_has_field(data, ['target_position']):
+        utilities.alert_client('Target position not provided!')
+        return
+
+    player_name = session[SESSION_PLAYER_NAME]
+    game_code = session[SESSION_GAME_CODE]
+    game_board = games.get(game_code)
+    target_position = data.get('target_position')
+    print(f"Received the player target position {target_position}")
+    player = game_board.get_player_by_name(player_name)
+    current_position = player.position
+
+    # Check if it's the player's turn
+    if player_name != game_board.get_current_player():
+        utilities.alert_client("It's not your turn!")
+        return
+    
+    # Validate the move using GameBoard's is_valid_move method
+    if not game_board.is_valid_move(current_position, target_position):
+        utilities.alert_client('Invalid move! You cannot move to that position.')
+        return
+
+    # Move the player to the new position
+    game_board.move_player(player_name, target_position)
+
+    # Emit event to inform all clients about the player movement
+    emit(EMIT_PLAYER_MOVED, {
+        'player_name': player_name,
+        'target_position': target_position
+    }, room=game_code, broadcast=True)
+
+    # Log the movement
+    print(f"Player {player_name} moved to position {target_position}")
+
+
+
+@socketio.on(ON_END_TURN)
+def handle_end_turn():
+    """
+    Handle ending a player's turn. Update the turn indicator to the next player.
+    """
+    if not utilities.validate_session_data():
+        utilities.alert_client('Session data not set!')
+        return
+
+    player_name = session[SESSION_PLAYER_NAME]
+    game_code = session[SESSION_GAME_CODE]
+    game_board = games.get(game_code)
+
+    # Check if it's the player's turn
+    if player_name != game_board.get_current_player():
+        utilities.alert_client("It's not your turn!")
+        return
+
+    # Set next player
+    game_board.set_next_player()
+    next_player = game_board.get_current_player()
+    print(f'Turn ended. Next player is {next_player}')
+    utilities.alert_client(f'Turn ended. Next player is {next_player}')
+
+    emit(EMIT_END_TURN, {'next_player': next_player}, room=session[SESSION_GAME_CODE], broadcast=True)
