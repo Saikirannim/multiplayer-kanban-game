@@ -3,7 +3,7 @@
   height: 600px; /* Match PixiJS height */
 }
 
-.pixi-container {
+.pixi-container-page {
   width: 800px;  /* Fixed width for PixiJS */
   height: 600px; /* Fixed height for PixiJS */
   background-color: #1099bb;

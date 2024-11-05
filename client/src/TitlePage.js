@@ -2,7 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSocket } from './SocketContext'; 
 import { useNavigate } from 'react-router-dom';  
 import * as PIXI from 'pixi.js';
-import { ButtonContainer, Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
+import { Input } from '@pixi/ui';  // Import Button and Input from pixi/ui
+
+// Import images as modules
+import prehoverImage from './assets/ContinuePreHover.png';
+import hoverImage from './assets/ContinuePostHover.png';
+import background from './assets/BACK copy.png';
+
 
 const TitlePage = () => {
     const socket = useSocket(); 
@@ -10,6 +16,8 @@ const TitlePage = () => {
     const [playerName, setPlayerName] = useState('');
     const pixiContainerRef = useRef(null);
     const playerNameRef = useRef('');  // Create a ref to store playerName
+    const appRef = useRef(null); 
+    
 
     useEffect(() => {
         const initPixi = async () => {
@@ -28,33 +36,38 @@ const TitlePage = () => {
             } else {
                 console.error('Pixi container or canvas not available');
             }
+            appRef.current = app;
 
-            // Title Text
-            const titleText = new PIXI.Text({
-                text: 'Welcome to PMBOKalypse',
-                style: {
-                    fontFamily: 'Arial',
+            // Load the background first and add it to the stage
+            const backgroundTexture = await PIXI.Assets.load(background);
+            const backgroundSprite = new PIXI.Sprite(backgroundTexture);
+
+            // Set background to fill the screen
+            backgroundSprite.width = app.screen.width;
+            backgroundSprite.height = app.screen.height;
+            app.stage.addChild(backgroundSprite); // Add the background first
+
+            // Add the title text after background
+            document.fonts.ready.then(() => {
+                const titleText = new PIXI.Text('Welcome to PMBOKalypse', {
+                    fontFamily: 'Pixeboy',  // Custom font
                     fontSize: 48,
                     fill: '#ffffff',
                     align: 'center',
-                }
+                });
+                titleText.anchor.set(0.5);
+                titleText.x = app.screen.width / 2;
+                titleText.y = 100;
+                app.stage.addChild(titleText);
+                console.log(`Title text added at x=${titleText.x}, y=${titleText.y}`);
             });
-            titleText.anchor.set(0.5);
-            titleText.x = 400;  
-            titleText.y = 100;
-            app.stage.addChild(titleText);
-            console.log(`Title text added at x=${titleText.x}, y=${titleText.y}`);
-            
-            const inputContainer = new PIXI.Container();
+
             // Input Field from @pixi/ui
             const input = new Input({
                 bg: new PIXI.Graphics()
-                    .fill(0x000000) // Border color
-                    .roundRect(0, 0, 250, 50, 10) // Outer rounded rect with border
-                    .fill(0x000000) // Border color
-                    .fill(0xffffff) // Background color
-                    .roundRect(2, 2, 246, 46, 8) // Inner rounded rect for input field,
-                    .fill(0xffffff), // Background color
+                    .beginFill(0xffffff)
+                    .drawRoundedRect(0, 0, 250, 50, 10)
+                    .endFill(),
                 textStyle: {
                     fill: 0x000000,
                     fontSize: 24,
@@ -66,31 +79,44 @@ const TitlePage = () => {
             });
 
             input.onChange.connect((value) => {
-                //setPlayerName(value);
                 playerNameRef.current = value;
                 console.log('Player name set to:', value);
-                console.log('Player name set to:', playerNameRef);
             });
 
             input.x = app.screen.width / 2 - 125;
             input.y = 300;
-            inputContainer.addChild(input);
-            app.stage.addChild(inputContainer);
+            app.stage.addChild(input);
             console.log(`Input field added at x=${input.x}, y=${input.y}`);
-            
-            const button = new ButtonContainer();
-            button.enabled = true;
 
-            // Button from @pixi/ui
-            const buttonView = new PIXI.Graphics();
-            buttonView.setStrokeStyle(4, 0xffffff);
-            buttonView.roundRect(0, 0, 150, 50, 10);
-            buttonView.fill(0xff0000);
+            // Load both default and hover images asynchronously
+            const [defaultTexture, hoverTexture] = await Promise.all([
+                PIXI.Assets.load(prehoverImage), // Load default image
+                PIXI.Assets.load(hoverImage)     // Load hover image
+            ]);
 
+            // Create a sprite using the default texture
+            const buttonSprite = new PIXI.Sprite(defaultTexture);
 
-            button.onPress.connect(() => {
-                //console.log('Button Pressed');
+            // Set button interactive properties
+            buttonSprite.interactive = true;
+            buttonSprite.buttonMode = true;
+            buttonSprite.cursor = 'pointer';
+
+            // Handle hover (pointerover) - switch to hover texture
+            buttonSprite.on('pointerover', () => {
+                buttonSprite.texture = hoverTexture;
+                console.log('Hovered over button, texture switched to hover.');
+            });
+
+            // Handle un-hover (pointerout) - switch back to default texture
+            buttonSprite.on('pointerout', () => {
+                buttonSprite.texture = defaultTexture;
+                console.log('Mouse left button, texture switched back to default.');
+            });
+
+            buttonSprite.on('pointerdown', () => {
                 console.log('Button Pressed, playerName:', playerNameRef.current);
+
                 if (playerNameRef.current.trim() === '') {
                     alert('Please enter a name');
                 } else {
@@ -100,40 +126,30 @@ const TitlePage = () => {
                 }
             });
 
-            button.onDown.connect(() => console.log("Button Down"));
-            button.onUp.connect(() => console.log("Button Up"));
+            buttonSprite.x = app.screen.width / 2 - buttonSprite.width / 2;
+            buttonSprite.y = 400;
 
-            const buttonText = new PIXI.Text({
-                text: 'Continue', 
-                fontSize: 24,
-                fill: 0xffffff,
-            });
-
-            buttonText.anchor.set(0.5);
-            buttonText.position.set(75, 25);
-            //buttonText.x = buttonText.width / 2;
-            //buttonText.y = buttonText.height / 2;
-
-            buttonView.addChild(buttonText);
-            button.addChild(buttonView);
-
-            button.x = app.screen.width / 2 - button.width / 2;
-            button.y = 400;
-            //buttonContainer.addChild(button);
-            app.stage.addChild(button);
-            console.log(`Button added at x=${button.x}, y=${button.y}`);
+            app.stage.addChild(buttonSprite);
+            console.log(`Button added at x=${buttonSprite.x}, y=${buttonSprite.y}`);
 
             return () => {
-                app.destroy(true); 
+                buttonSprite.off('pointerover'); // Remove the listener
+                buttonSprite.off('pointerout');   // Remove the listener
+                if (app) {
+                    app.destroy(true, { children: true }); // Destroy the Pixi application
+                }
             };
         };
 
         initPixi(); 
-    }, [playerName, socket, navigate, setPlayerName]);
 
-    // Log playerName when it changes
-   
-
+         // Cleanup on unmount
+         return () => {
+            if (appRef.current) {
+                appRef.current.destroy(true, { children: true });
+            }
+        };
+    }, [socket, navigate, setPlayerName, playerName]);
 
     return (
         <div>
@@ -143,3 +159,4 @@ const TitlePage = () => {
 };
 
 export default TitlePage;
+
